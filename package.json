@@ -110,7 +110,7 @@
 		"@pinia/testing": "^2.0.2",
 		"@repositoryname/noop": "^1.0.6",
 		"@types/geojson": "7946.0.16",
-		"@types/node": "^24.19.2",
+		"@types/node": "^24.19.4",
 		"@vitejs/plugin-vue": "^6.0.11",
 		"@vitest/coverage-v8": "^5.1.1",
 		"@vitest/ui": "^5.1.1",
