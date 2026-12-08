@@ -92,7 +92,7 @@ export interface AddressSearchPluginOptions extends PluginOptions {
 	 * An object that maps categoryIds to functions.
 	 * These functions are then called inplace of the default `selectResult`
 	 * implementation. This allows overriding selection behaviour.
-	 * Use `''` as the key for categoryless results.
+	 * Use `'default'` as the key for categoryless results.
 	 */
 	customSelectResult?: Record<string, SelectResultFunction>
 
