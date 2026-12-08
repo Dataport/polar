@@ -41,6 +41,8 @@
 						"
 						@keydown.up.prevent.stop="(event) => focusNextElement(false, event)"
 						@keydown.escape.prevent.stop="escapeResults"
+						@focus="focusIndex = `${i}-${j}`"
+						@blur="focusIndex = ''"
 					>
 						<span class="span-sr-only">{{ feature.title }}</span>
 						<!-- eslint-disable vue/no-v-html -->
@@ -53,6 +55,7 @@
 							:is="afterResultComponent"
 							v-if="afterResultComponent"
 							:feature="feature"
+							:focus="focusIndex === `${i}-${j}`"
 						/>
 					</li>
 				</template>
@@ -116,6 +119,7 @@ const {
 // Reset opened categories on group change
 watch(selectedGroupId, () => (openCategories.value = []))
 
+const focusIndex = ref('')
 const openCategories = ref<string[]>([])
 
 const results = computed<SearchResult[]>(() =>
