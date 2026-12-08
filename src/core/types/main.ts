@@ -16,6 +16,7 @@ import type { ReverseGeocoderPluginOptions } from '@/plugins/reverseGeocoder'
 import type { RoutingPluginOptions } from '@/plugins/routing'
 import type { ScalePluginOptions } from '@/plugins/scale'
 import type { ToastPluginOptions } from '@/plugins/toast'
+import type { ZoomPluginOptions } from '@/plugins/zoom'
 import type defaults from '../utils/defaults'
 import type { LayerConfiguration } from './layer'
 import type { LocaleOverride } from './locales'
@@ -371,6 +372,9 @@ export interface MapConfiguration extends MasterportalApiConfiguration {
 
 	/** Configuration for toast plugin. */
 	toast?: ToastPluginOptions
+
+	/** Configuration for zoom plugin. */
+	zoom?: ZoomPluginOptions
 	/* eslint-enable perfectionist/sort-interfaces */
 }
 
