@@ -84,6 +84,7 @@ export interface AddressSearchPluginOptions extends PluginOptions {
 	/**
 	 * An object with named search functions added to the existing set of
 	 * configurable search methods.
+	 * The `title` of returned features may be a locale key.
 	 */
 	customSearchMethods?: Record<string, SearchMethodFunction>
 
@@ -183,6 +184,7 @@ export interface SearchMethodConfiguration {
 	/**
 	 * The function will receive the full FeatureCollection object that may be reduced before returning it.
 	 * The resultModifier function will be called before adding anything to the store.
+	 * The `title` of returned features may be a locale key.
 	 * Programming knowledge required.
 	 */
 	resultModifier?: (
