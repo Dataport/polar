@@ -164,18 +164,6 @@ export interface SearchMethodConfiguration {
 	groupId?: string
 
 	/**
-	 * Hint that is displayed below the input field if no other plugin-state-based hint is to be displayed.
-	 * Can be a locale key. If grouped with other services, the group's hint will be used instead.
-	 */
-	hint?: string
-
-	/**
-	 * Display label.
-	 * Can be a locale key. If grouped with other services, the group's label will be used instead.
-	 */
-	label?: string
-
-	/**
 	 * The object further describes details for the search request.
 	 * Its contents vary by service type, see {@link BKGParameters}, {@link MpapiParameters}, {@link WfsParameters} or {@link NominatimParameters}.
 	 */
