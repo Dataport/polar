@@ -158,3 +158,121 @@ export const useZoomStore = defineStore('plugins/zoom', () => {
 if (import.meta.hot) {
 	import.meta.hot.accept(acceptHMRUpdate(useZoomStore, import.meta.hot))
 }
+
+if (import.meta.vitest) {
+	const { expect, test: _test, vi } = import.meta.vitest
+	const { createPinia, setActivePinia } = await import('pinia')
+	const { reactive } = await import('vue')
+	const useCoreStoreFile = await import('@/core/stores')
+
+	/* eslint-disable no-empty-pattern */
+	const test = _test.extend<{
+		coreStore: {
+			zoom: number
+			hasSmallDisplay: boolean
+			deviceIsHorizontal: boolean
+			configuration: Record<string, unknown>
+		}
+		store: ReturnType<typeof useZoomStore>
+	}>({
+		coreStore: [
+			async ({}, use) => {
+				const coreStore = reactive({
+					zoom: 5,
+					hasSmallDisplay: false,
+					deviceIsHorizontal: false,
+					configuration: {
+						[PluginId]: {},
+						options: [{ zoomLevel: 2 }, { zoomLevel: 9 }, { zoomLevel: 4 }],
+					},
+				})
+				// @ts-expect-error | Mocking useCoreStore
+				vi.spyOn(useCoreStoreFile, 'useCoreStore').mockReturnValue(coreStore)
+				await use(coreStore)
+			},
+			{ auto: true },
+		],
+		store: async ({}, use) => {
+			setActivePinia(createPinia())
+			await use(useZoomStore())
+		},
+	})
+	/* eslint-enable no-empty-pattern */
+
+	test('Zoom level bounds are derived from the configured options', ({
+		store,
+	}) => {
+		expect(store.minimumZoomLevel).toBe(2)
+		expect(store.maximumZoomLevel).toBe(9)
+	})
+
+	test.for([
+		{ zoom: 2, min: true, max: false },
+		{ zoom: 5, min: false, max: false },
+		{ zoom: 9, min: false, max: true },
+	])(
+		'Zoom limits are flagged at the bounds (zoom=$zoom)',
+		({ zoom, min, max }, { store, coreStore }) => {
+			coreStore.zoom = zoom
+			expect(store.minimumZoomLevelActive).toBe(min)
+			expect(store.maximumZoomLevelActive).toBe(max)
+		}
+	)
+
+	test('Setting the zoom level writes through to the core store', ({
+		store,
+		coreStore,
+	}) => {
+		store.zoomLevel = 7
+		expect(coreStore.zoom).toBe(7)
+	})
+
+	test('Icons fall back to defaults and respect overrides', ({
+		store,
+		coreStore,
+	}) => {
+		expect(store.zoomInIcon).toBe('kern-icon--add')
+		expect(store.zoomOutIcon).toBe('kern-icon--remove')
+
+		coreStore.configuration[PluginId] = {
+			icons: { zoomIn: 'custom-in', zoomOut: 'custom-out' },
+		}
+		expect(store.zoomInIcon).toBe('custom-in')
+		expect(store.zoomOutIcon).toBe('custom-out')
+	})
+
+	test.for([
+		{ small: true, showMobile: false, visible: false },
+		{ small: true, showMobile: true, visible: true },
+		{ small: false, showMobile: false, visible: true },
+	])(
+		'UI visibility depends on display size and showMobile (small=$small, showMobile=$showMobile)',
+		({ small, showMobile, visible }, { store, coreStore }) => {
+			coreStore.hasSmallDisplay = small
+			coreStore.configuration[PluginId] = { showMobile }
+			expect(store.zoomUiVisible).toBe(visible)
+		}
+	)
+
+	test.for([
+		{ renderType: undefined, layoutTag: 'TOP_MIDDLE', horizontal: true },
+		{ renderType: 'independent', layoutTag: 'BOTTOM_MIDDLE', horizontal: true },
+		{ renderType: 'independent', layoutTag: 'TOP_LEFT', horizontal: false },
+		{ renderType: 'iconMenu', layoutTag: 'TOP_MIDDLE', horizontal: false },
+	])(
+		'Horizontal rendering depends on render type and layout (renderType=$renderType, layoutTag=$layoutTag)',
+		({ renderType, layoutTag, horizontal }, { store, coreStore }) => {
+			coreStore.configuration[PluginId] = { renderType, layoutTag }
+			expect(store.renderHorizontal).toBe(horizontal)
+		}
+	)
+
+	test('Icon menu rendering follows the device orientation', ({
+		store,
+		coreStore,
+	}) => {
+		coreStore.configuration[PluginId] = { renderType: 'iconMenu' }
+		coreStore.deviceIsHorizontal = true
+		expect(store.renderHorizontal).toBe(true)
+	})
+}
