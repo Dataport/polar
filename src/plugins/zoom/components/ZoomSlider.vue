@@ -4,7 +4,7 @@
 		:tooltip-position="tooltipPosition"
 	>
 		<input
-			v-model="zoomLevel"
+			v-model.number="zoomLevel"
 			:class="{
 				'polar-plugin-zoom-slider': true,
 				'polar-plugin-zoom-slider-vertical': !renderHorizontal,

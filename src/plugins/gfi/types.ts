@@ -210,11 +210,13 @@ export interface CustomHighlightStyle {
 }
 
 /**
- * Object with one to three entries that will produce title, subtitle, and an additional subtitle for the list view.
+ * Object with one to three entries that will produce title, subtitle,
+ * and an additional subtitle for the list view.
  *
  * If a parameter is a string, the text item will simply be that feature's value for the denoted property.
  * If it is a function, it's assumed to match the function signature `(feature: Feature): string`
- * and the returned string will be used for the text item.
+ * and the returned string will be used for the text item. The returned string
+ * can then also be localised by directly calling `i18next.t`.
  */
 export interface FeatureListText {
 	title: ((feature: Feature) => string) | string
@@ -449,7 +451,7 @@ export interface RequestGfiParameters {
 	layer: BaseLayer
 	layerConfiguration: GfiLayerConfiguration
 
-	/** rawLayerList entry, see https://bitbucket.org/geowerkstatt-hamburg/masterportal/src/dev/doc/services.json.md */
+	/** rawLayerList entry, see https://gitlab.opencode.de/lgvhh/urban-data-solutions/masterportal/-/blob/dev/docs/User/Global-Config/services.json.md */
 	layerSpecification: Record<string, unknown>
 
 	map: Map
