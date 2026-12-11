@@ -52,6 +52,7 @@ import { useContextMenuStore } from '../stores/contextMenu'
 import { useMainStore } from '../stores/main'
 import { useMarkerStore } from '../stores/marker'
 import { useMoveHandleStore } from '../stores/moveHandle'
+import { usePluginStore } from '../stores/plugin'
 import { CoreId } from '../types'
 import { loadKern } from '../utils/loadKern'
 import { teardownInteractions } from '../utils/map/updateDragAndZoomInteractions'
@@ -226,6 +227,7 @@ function openContextMenu(e: MouseEvent) {
 }
 
 const markerStore = useMarkerStore()
+const pluginStore = usePluginStore()
 
 onMounted(() => {
 	mainStore.lightElement = useHost()
@@ -274,6 +276,7 @@ onBeforeUnmount(() => {
 	if (mainStore.configuration.markers) {
 		markerStore.teardown()
 	}
+	pluginStore.teardownPlugins()
 	mainStore.map.dispose()
 	mapEl.replaceChildren()
 	delete (mainStore.lightElement as { store?: unknown }).store
