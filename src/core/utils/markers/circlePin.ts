@@ -28,7 +28,7 @@ const getCircleCenterPosition: GetTextPositionFunction = (
 		y: parseFloat(centerYStr),
 	}
 }
-// The paths always follow the scheme: scheme: M[x0] [y0]C[x1] [y1] [x2] [y2] [x3] [y3]S[x4] [y4] [x5] [y5] [x6] [y6] [x7] [y7]Z
+// The paths always follow the scheme: M[x0] [y0]C[x1] [y1] [x2] [y2] [x3] [y3]S[x4] [y4] [x5] [y5] [x6] [y6] [x7] [y7]Z
 export const circlePin: MarkerSVGConfig = {
 	contentPath:
 		'd="M11 21.5C11 14.596 16.596 9 23.5 9S36 14.596 36 21.5 30.404 34 23.5 34 11 28.404 11 21.5"',
@@ -55,7 +55,7 @@ export const circlePin: MarkerSVGConfig = {
 	getTextPosition: getCircleCenterPosition,
 	pinShape: 'circle',
 }
-// The paths always follow the scheme: scheme: M[x0] [y0]C[x1] [y1] [x2] [y2] [x3] [y3]S[x4] [y4] [x5] [y5] [x6] [y6] [x7] [y7]Z
+// The paths always follow the scheme: M[x0] [y0]C[x1] [y1] [x2] [y2] [x3] [y3]S[x4] [y4] [x5] [y5] [x6] [y6] [x7] [y7]Z
 export const circlePinStacked: MarkerSVGConfig = {
 	contentPath:
 		'd="M8.5 20c0-6.904 5.596-12.5 12.5-12.5S33.5 13.096 33.5 20 27.904 32.5 21 32.5 8.5 26.904 8.5 20"',
