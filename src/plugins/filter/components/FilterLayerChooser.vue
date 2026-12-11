@@ -1,6 +1,8 @@
 <template>
 	<div class="kern-form-input">
-		<label class="kern-label" for="select">Fachdatensatz auswählen</label>
+		<label class="kern-label" for="select">
+			{{ $t(($) => $.chooseLayer, { ns: PluginId }) }}
+		</label>
 		<div class="kern-form-input__select-wrapper">
 			<select v-model="selectModel" class="kern-form-input__select">
 				<option
@@ -19,6 +21,7 @@
 import { computed } from 'vue'
 
 import { useFilterStore } from '../store'
+import { PluginId } from '../types'
 
 const model = defineModel<string | null>({ required: true })
 const selectModel = computed({
