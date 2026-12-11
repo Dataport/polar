@@ -60,6 +60,7 @@ export interface MarkerStyle {
 
 	/**
 	 * `width` and `height` of the `<svg>`-marker.
+	 * These are the smallest values that worked well, so we kept them and scaled them up.
 	 *
 	 * @defaultValue `[40 * 2, 36 * 2]`
 	 */
