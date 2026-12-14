@@ -1,5 +1,5 @@
 export function addInterceptor(
-	secureServiceUrlRegex: RegExp,
+	secureServiceUrlRegex: RegExp | string,
 	interceptorHeadersCallback: () => Headers
 ) {
 	// NOTE: Not applicable here.

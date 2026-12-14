@@ -307,8 +307,11 @@ export interface MapConfiguration extends MasterportalApiConfiguration {
 	 * Regular expression defining URLs that belong to secured services. All requests sent to URLs that fit the regular
 	 * expression will send the JSON Web Token (JWT) found in the store parameter `oidcToken` as a Bearer token in the
 	 * Authorization header of the request. Requests already including an Authorization header will keep the already present one.
+	 *
+	 * A string is interpreted as a regular expression.
+	 * Needed for e.g. configurations stored as JSON.
 	 */
-	secureServiceUrlRegex?: RegExp
+	secureServiceUrlRegex?: RegExp | string
 
 	/**
 	 * Custom theme for POLAR.
