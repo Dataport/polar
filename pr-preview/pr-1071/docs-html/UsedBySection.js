@@ -1,1 +1,0 @@
-import{C as e,D as t,L as n,b as r,i,ut as a}from"./index.js";var o=new URL(`used-by-section-logo.svg`,import.meta.url).href,s={class:`lp-used-by`,"aria-label":`Used by`},c=[`src`],l=i(t({__name:`UsedBySection`,setup(t){return(t,i)=>(n(),e(`section`,s,[r(`img`,{class:`lp-used-by__logo`,src:a(o),alt:``},null,8,c)]))}}),[[`__scopeId`,`data-v-cef9b9c0`]]);export{l as default};
