@@ -25,7 +25,7 @@ export default defineConfig({
 	build: {
 		outDir: resolve(import.meta.dirname, 'docs'),
 		emptyOutDir: false,
-		rollupOptions: {
+		rolldownOptions: {
 			input: resolve(import.meta.dirname, 'scripts', 'configuration-demo.ts'),
 			output: {
 				entryFileNames: 'configuration-demo.js',
@@ -33,7 +33,7 @@ export default defineConfig({
 					assetInfo.names[0].endsWith('.css')
 						? 'configuration-demo.css'
 						: 'assets/[name][extname]',
-				inlineDynamicImports: true,
+				codeSplitting: false,
 			},
 		},
 	},
