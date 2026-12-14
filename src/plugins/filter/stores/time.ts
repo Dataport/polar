@@ -94,19 +94,20 @@ export const useFilterTimeStore = defineStore('plugins/filter/time', () => {
 		{ immediate: true }
 	)
 
-	const timeConstraints = computed(
-		() =>
-			({
+	const timeConstraints = computed(() => {
+		const freeSelection =
+			filterMainStore.selectedLayerConfiguration.time?.freeSelection
+		return (
+			{
 				from: {
 					min: new Date(),
 				},
 				until: {
 					max: new Date(),
 				},
-			})[
-				filterMainStore.selectedLayerConfiguration.time?.freeSelection || ''
-			] || {}
-	)
+			}[typeof freeSelection === 'string' ? freeSelection : ''] || {}
+		)
+	})
 
 	const items = computed(() => {
 		// This reactive value needs to recompute on language changes.

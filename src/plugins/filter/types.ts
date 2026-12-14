@@ -150,9 +150,10 @@ export interface Time {
 
 	/**
 	 * Defines if the time filter is freely selectable by the user.
+	 * If set to `true`, every time range can be selected.
 	 * If set to `'until'`, every time range until the current day (inclusive) can be selected.
 	 * If set to `'from'`, every time range from the current day (inclusive) can be selected.
-	 * If not set, this feature is disabled.
+	 * If not set or set to `false`, this feature is disabled.
 	 *
 	 * @example
 	 * The configuration `'until'` will add this option:
@@ -162,7 +163,7 @@ export interface Time {
 	 *   To   ▇▇▇▇▇▇▇▇▇▇▇ // clicking input opens a selector restricted *until* today
 	 * ```
 	 */
-	freeSelection?: 'until' | 'from'
+	freeSelection?: boolean | 'until' | 'from'
 
 	/**
 	 * Configuration for preset time ranges in the past, measured in days.
