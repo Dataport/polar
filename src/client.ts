@@ -154,8 +154,8 @@ function addPlugins(map: PolarMapInstance, enabledPlugins: string[]) {
  */
 export async function createMap(
 	containerId: string,
-	serviceRegister: MasterportalApiServiceRegister | string,
 	mapConfiguration: MapConfiguration,
+	serviceRegister: MasterportalApiServiceRegister | string,
 	modifyServiceRegister: (
 		register: MasterportalApiServiceRegister
 	) => MasterportalApiServiceRegister = (x) => x

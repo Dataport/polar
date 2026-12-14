@@ -13,7 +13,7 @@ const hamburgBorder = '1693'
 const droneNoFlyZonesAirfields = '4570'
 const droneNoFlyZonesHospitals = '4568'
 
-export const heroMapConfiguration: Parameters<typeof createMap>[2] = {
+export const heroMapConfiguration: Parameters<typeof createMap>[1] = {
 	colorScheme: 'light',
 	language: 'en',
 	startCenter: [565874, 5934140],
