@@ -16,12 +16,14 @@
 					:value="id"
 					:disabled="disabledBackgrounds[id]"
 				>
-					{{ name }}
+					<!-- @vue-expect-error | name is dynamic -->
+					{{ $t(name) }}
 				</PolarInput>
+				<!-- @vue-expect-error | name is dynamic -->
 				<LegendButton
 					v-if="layersWithLegendsIds.includes(id)"
 					:id="id"
-					:name="name"
+					:name="$t(name)"
 					:disabled="disabledBackgrounds[id]"
 					@click="openedLegendId = id"
 				/>
@@ -47,7 +49,8 @@
 							:value="id"
 							:disabled="disabledMasks[id]"
 						>
-							{{ name }}
+							<!-- @vue-expect-error | name is dynamic -->
+							{{ $t(name) }}
 						</PolarInput>
 						<KernButton
 							v-if="Object.keys(layersWithOptions).includes(id)"
@@ -60,10 +63,11 @@
 						>
 							{{ $t(($) => $.layerOptions, { ns: PluginId }) }}
 						</KernButton>
+						<!-- @vue-expect-error | name is dynamic -->
 						<LegendButton
 							v-else-if="layersWithLegendsIds.includes(id)"
 							:id="id"
-							:name="name"
+							:name="$t(name)"
 							:disabled="disabledMasks[id]"
 							@click="openedLegendId = id"
 						/>
