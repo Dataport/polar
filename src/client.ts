@@ -12,6 +12,9 @@ import {
 	createMap as coreCreateMap,
 } from '@/core'
 import AddressSearch from '@/plugins/addressSearch'
+import Attributions from '@/plugins/attributions'
+import Export from '@/plugins/export'
+import Filter from '@/plugins/filter'
 import Fullscreen from '@/plugins/fullscreen'
 import GeoLocation from '@/plugins/geoLocation'
 import Gfi from '@/plugins/gfi'
@@ -25,6 +28,7 @@ import ReverseGeocoder from '@/plugins/reverseGeocoder'
 import Routing from '@/plugins/routing'
 import Scale from '@/plugins/scale'
 import Toast from '@/plugins/toast'
+import Zoom from '@/plugins/zoom'
 
 function addPlugins(map: PolarMapInstance, enabledPlugins: string[]) {
 	const iconMenu = IconMenu({
@@ -42,6 +46,9 @@ function addPlugins(map: PolarMapInstance, enabledPlugins: string[]) {
 					plugin: LayerChooser(),
 					icon: 'kern-icon-fill--layers',
 				},
+				enabledPlugins.includes('filter') && {
+					plugin: Filter({ layers: {} }),
+				},
 				enabledPlugins.includes('gfi') && {
 					plugin: Gfi({
 						renderType: 'iconMenu',
@@ -53,6 +60,9 @@ function addPlugins(map: PolarMapInstance, enabledPlugins: string[]) {
 				},
 				enabledPlugins.includes('routing') && {
 					plugin: Routing({ type: 'ors', url: '' }),
+				},
+				enabledPlugins.includes('zoom') && {
+					plugin: Zoom({ renderType: 'iconMenu' }),
 				},
 			].filter((x) => x) as Menu[],
 		],
@@ -68,6 +78,11 @@ function addPlugins(map: PolarMapInstance, enabledPlugins: string[]) {
 					layoutTag: 'TOP_LEFT',
 					searchMethods: [],
 				}),
+			enabledPlugins.includes('export') &&
+				Export({
+					displayComponent: true,
+					layoutTag: 'MIDDLE_LEFT',
+				}),
 			enabledPlugins.includes('pins') && Pins({}),
 			LoadingIndicator({
 				displayComponent: true,
@@ -80,6 +95,16 @@ function addPlugins(map: PolarMapInstance, enabledPlugins: string[]) {
 				}),
 			enabledPlugins.includes('reverseGeocoder') &&
 				ReverseGeocoder({ url: '', type: 'wps' }),
+			enabledPlugins.includes('attributions') &&
+				Attributions({
+					displayComponent: true,
+					layoutTag: 'BOTTOM_RIGHT',
+					listenToChanges: [
+						{ key: 'activeBackgroundId', plugin: 'layerChooser' },
+						{ key: 'visibleMaskIds', plugin: 'layerChooser' },
+						{ key: 'zoom' },
+					],
+				}),
 			enabledPlugins.includes('scale') &&
 				Scale({
 					displayComponent: true,
@@ -99,11 +124,11 @@ function addPlugins(map: PolarMapInstance, enabledPlugins: string[]) {
  * {@link coreCreateMap | createMap} and {@link coreAddPlugins | addPlugins} directly.
  *
  * @param containerId - ID of the container the map will render itself in.
- * @param serviceRegister - Service register given as an array, or a URL to fetch this from.
  * @param mapConfiguration - Configuration options. Only plugins that have a configuration will be created.
  *                           To enable a plugin with default configuration, add its key with an empty object.
- *                           The plugins with the ids 'fullscreen', 'geoLocation', 'gfi', 'initialView', 'routing' and 'layerChooser' are added
- *                           to the IconMenu. The IconMenu, Toast, LayerChooser and LoadingIndicator are enabled by default.
+ *                           The plugins with the ids 'fullscreen', 'geoLocation', 'gfi', 'filter', 'initialView', 'routing', 'zoom' and
+ *                           'layerChooser' are added to the IconMenu. The IconMenu, Toast, LayerChooser and LoadingIndicator are enabled by default.
+ * @param serviceRegister - Service register given as an array, or a URL to fetch this from.
  * @param modifyServiceRegister - Optionally modify the serviceRegister. This may be useful if a pre-existing register is used.
  *
  * @example
