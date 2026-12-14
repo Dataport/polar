@@ -34,7 +34,7 @@ export const useLoadingIndicatorStore = defineStore(
 		function setupPlugin() {
 			const configuredStyle =
 				useCoreStore().configuration.loadingIndicator?.loaderStyle
-			if (configuredStyle) {
+			if (configuredStyle !== undefined) {
 				setLoaderStyle(configuredStyle)
 			}
 		}
@@ -52,8 +52,8 @@ export const useLoadingIndicatorStore = defineStore(
 			loadKeys.value = newLoadKeys
 		}
 
-		function setLoaderStyle(style: LoaderStyles) {
-			if (styles.includes(style)) {
+		function setLoaderStyle(style: LoaderStyles | null) {
+			if (style === null || styles.includes(style)) {
 				loaderStyle.value = style
 			} else {
 				console.error(
@@ -93,7 +93,10 @@ export const useLoadingIndicatorStore = defineStore(
 			 */
 			removeLoadingKey,
 
-			/** Change the loader style at runtime. */
+			/**
+			 * Change the loader style at runtime.
+			 * Pass `null` to hide the loader.
+			 */
 			setLoaderStyle,
 
 			/** @internal */
