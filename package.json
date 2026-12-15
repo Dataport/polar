@@ -59,7 +59,7 @@
 		"preview:assemble": "mkdir -p .dist.preview/examples && cp -r examples/github-io/dist .dist.preview/examples/github-io",
 		"preview": "npm run build:ci && npm run build:github-io:fast && npm run preview:build:ci && npm run preview:assemble && npm run preview:preview",
 		"build": "vite build --watch",
-		"build:ci": "vite build",
+		"build:ci": "vite build && vite build --mode standalone",
 		"build:github-io": "npm run build:ci && vite build --config vite.config.github-io.ts",
 		"build:github-io:fast": "vite build --config vite.config.github-io.ts",
 		"lint": "eslint --cache --cache-location .eslintcache --cache-strategy content .",
