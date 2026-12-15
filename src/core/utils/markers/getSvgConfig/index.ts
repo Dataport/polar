@@ -1,10 +1,10 @@
-/**
+/*
  * This file contains the logic to select the svgConfigs
  * it will be used in the marker.ts file to create the marker icons
  * for the map.
  */
 
-import type { GetSVGConfigFunction } from '../../types'
+import type { GetSVGConfigFunction } from '../../../types'
 
 import { circlePin, circlePinStacked } from './circlePin'
 import {
@@ -45,6 +45,10 @@ export const getSVGConfig: GetSVGConfigFunction = (
 		case 5:
 			return fiveDigitsPin
 		default:
-			throw new Error('Unsupported number of digits')
+			// visual overflow > crashing; due to text stroke, it'll stay readable
+			console.error(
+				`Unsupported number of digits on pin: ${pinChoice}. Longest available style will be used.`
+			)
+			return fiveDigitsPin
 	}
 }

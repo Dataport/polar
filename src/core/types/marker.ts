@@ -1,17 +1,10 @@
 import type { Feature } from 'ol'
-import type { Style } from 'ol/style'
 
 export type MarkersIsSelectableFunction = (feature: Feature) => boolean
-export type GetMarkerFunction = (
-	style: MarkerStyle,
-	count: number,
-	displayFeatureCount: boolean
-) => Style
 export type GetSVGConfigFunction = (
 	digits: number,
 	displayFeatureCount: boolean
 ) => MarkerSVGConfig
-export type GetTextPositionFunction = (path: string) => TextPosition
 export type PinShape = 'circle' | 'pill'
 export interface TextPosition {
 	x: number
@@ -48,7 +41,7 @@ export interface PolygonFillHatch {
 export interface MarkerStyle {
 	/**
 	 * `width` and `height` of the `<svg>`-cluster-marker.
-	 * These are the smallest values that worked well, so we kept them and scaled them up.
+	 * The example values' first multipliers are the smallest values that worked well, so we kept them and scaled them up.
 	 * @defaultValue `[40 * 2, 36 * 2]`
 	 */
 	clusterSize: [number, number]
@@ -60,8 +53,7 @@ export interface MarkerStyle {
 
 	/**
 	 * `width` and `height` of the `<svg>`-marker.
-	 * These are the smallest values that worked well, so we kept them and scaled them up.
-	 *
+	 * The example values' first multipliers are the smallest values that worked well, so we kept them and scaled them up
 	 * @defaultValue `[40 * 2, 36 * 2]`
 	 */
 	size: [number, number]
@@ -107,14 +99,6 @@ export interface MarkerSVGConfig {
 	defs: string
 
 	/**
-	 * Calculates the x and y coordinates for the text position within the marker.
-	 * The calculation is based on the provided SVG path
-	 * @throws Error If the provided path does not match the expected marker pattern.
-	 * @returns The x and y coordinates for the text position within the marker.
-	 */
-	getTextPosition: GetTextPositionFunction
-
-	/**
 	 * The shape of the marker.
 	 */
 	pinShape: PinShape
@@ -138,12 +122,22 @@ export interface MarkerSVGConfig {
 	stackedTip1: string
 	stackedTip2: string
 
-	readonly textPosition: TextPosition
+	/**
+	 * Fixed position of the feature count text in viewBox units; `x` is the
+	 * horizontal center, `y` the alphabetic baseline.
+	 */
+	textPosition: TextPosition
 
 	/**
 	 * The SVG path for the tip of the marker.
 	 */
 	tipPath: string
+
+	/**
+	 * Fixed lowest point of the front pin's tip in viewBox units; this is the
+	 * spot the marker points at.
+	 */
+	tipPosition: TextPosition
 
 	/**
 	 * The viewBox for the marker.

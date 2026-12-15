@@ -62,7 +62,7 @@ export default [
 		maxScale: '2500000',
 		legendURL: '',
 		urlIsVisible: true,
-		clusterDistance: 40,
+		clusterDistance: 60,
 	},
 	{
 		id: 'denkmaelerWMS',

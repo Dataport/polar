@@ -113,7 +113,7 @@ const map = await createMap(
 				id: reports,
 				type: 'mask',
 				name: 'Anliegen (MML)',
-				visibility: false,
+				visibility: true,
 			},
 			{
 				id: ausgleichsflaechen,

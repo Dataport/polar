@@ -1,5 +1,6 @@
 import type { Feature, MapBrowserEvent } from 'ol'
 import type { EventsKey } from 'ol/events'
+import type { FeatureLike } from 'ol/Feature'
 import type BaseLayer from 'ol/layer/Base'
 import type VectorLayer from 'ol/layer/Vector'
 import type { Style } from 'ol/style'
@@ -9,7 +10,6 @@ import type {
 	MarkerStyle,
 	PluginId,
 } from '../types'
-import type { GetMarkerFunction } from '../types'
 
 import { unByKey } from 'ol/Observable'
 import { acceptHMRUpdate, defineStore } from 'pinia'
@@ -20,11 +20,9 @@ import { mergeConfiguration } from '@/lib/mergeConfiguration'
 
 import { useClusterMarker } from '../composables/useClusterMarker'
 import { resolveClusterClick } from '../utils/map/resolveClusterClick'
-import { createGetMarkerStyle } from '../utils/markers/markers'
+import { MarkerStyleFactory } from '../utils/markers'
 import { useMainStore } from './main'
 import { usePluginStore } from './plugin'
-
-const getMarkerStyle: GetMarkerFunction = createGetMarkerStyle(() => {})
 
 /**  these have been measured to fit once and influence marker size
  *  [40, 36] is the smallest size that worked well, so we kept it and scaled it up
@@ -75,12 +73,20 @@ const layerDefaults = {
 export const useMarkerStore = defineStore('marker', () => {
 	const mainStore = useMainStore()
 	const configuration = computed(() => mainStore.configuration.markers)
+	let markerStyleFactory: MarkerStyleFactory
 
 	const layers = Object.fromEntries(
 		configuration.value?.layers
 			.map((layer) => mergeConfiguration(layerDefaults, layer))
 			.map((layer) => [layer.id, layer as MarkerLayer]) ?? []
 	)
+
+	function renderSouthernmostOnTop(a: FeatureLike, b: FeatureLike) {
+		return (
+			(b.getGeometry()?.getExtent()[1] ?? 0) -
+			(a.getGeometry()?.getExtent()[1] ?? 0)
+		)
+	}
 
 	function getLayerConfiguration(id: string) {
 		return layers[id] as MarkerLayer
@@ -98,7 +104,7 @@ export const useMarkerStore = defineStore('marker', () => {
 	): Style {
 		const layerConfiguration = getLayerConfiguration(layerId)
 		const clusterFeatures = feature.get('features') || [feature]
-		return getMarkerStyle(
+		return markerStyleFactory.buildMarkerStyle(
 			clusterFeatures.some(layerConfiguration.isSelectable)
 				? selected
 					? layerConfiguration.selectionStyle
@@ -106,7 +112,7 @@ export const useMarkerStore = defineStore('marker', () => {
 						? layerConfiguration.hoverStyle
 						: layerConfiguration.defaultStyle
 				: layerConfiguration.unselectableStyle,
-			feature.get('features')?.length,
+			clusterFeatures.length,
 			displayFeatureCount.value
 		)
 	}
@@ -293,8 +299,11 @@ export const useMarkerStore = defineStore('marker', () => {
 				;(layer as VectorLayer).setStyle((feature) =>
 					getStyle(feature as Feature, layer.get('id'), false, false)
 				)
+				const initialRenderOrder = (layer as VectorLayer).getRenderOrder()
+				;(layer as VectorLayer).setRenderOrder(renderSouthernmostOnTop)
 				teardownCallbacks.push(() => {
 					;(layer as VectorLayer).setStyle(undefined)
+					;(layer as VectorLayer).setRenderOrder(initialRenderOrder)
 				})
 			})
 
@@ -304,7 +313,18 @@ export const useMarkerStore = defineStore('marker', () => {
 		// click leads to singleclick; if an element is selected,
 		// to not let other plugins pick it up, something was already done with it
 		listenerKeys.push(mainStore.map.on('singleclick', mapSingleClick))
+
+		markerStyleFactory = new MarkerStyleFactory({
+			initialization:
+				mainStore.configuration.markers?.layers.map(({ id }) =>
+					getLayerConfiguration(id)
+				) ?? [],
+			onChange: () => {
+				mainStore.map.render()
+			},
+		})
 	}
+
 	function teardown() {
 		listenerKeys.forEach((key) => {
 			unByKey(key)
@@ -312,6 +332,7 @@ export const useMarkerStore = defineStore('marker', () => {
 		teardownCallbacks.forEach((callback) => {
 			callback()
 		})
+		markerStyleFactory.destroy()
 	}
 
 	return {
