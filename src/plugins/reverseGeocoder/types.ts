@@ -33,7 +33,7 @@ export interface ReverseGeocoderPluginOptions extends PluginOptions {
 
 	/**
 	 * EPSG code of the coordinate system used by the service.
-	 * Considered only if {@link ReverseGeocoderPluginOptions.type | type} is set to `'wps'`.
+	 * Considered only if {@link ReverseGeocoderPluginOptions."type" | type} is set to `'wps'`.
 	 *
 	 * @defaultValue `'EPSG:25832'`
 	 */

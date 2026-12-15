@@ -23,7 +23,6 @@ import { createMap } from '@polar/polar/client'
 
 await createMap(
 	'map',
-	'../services.json',
 	{
 		startCenter: [573575, 6018990],
 		layers: [
@@ -36,7 +35,8 @@ await createMap(
 		],
 		layout: 'nineRegions',
 		scale: {},
-	}
+	},
+	'../services.json'
 )
 ```
 

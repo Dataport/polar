@@ -5,17 +5,22 @@
 		class="legend-card"
 	>
 		<label class="kern-label" for="polar-layer-chooser-legend-anchor">
-			{{ $t(($) => $.legend.to, { name: legend.name, ns: PluginId }) }}
+			<!-- @vue-expect-error | legend.name is dynamic -->
+			{{ $t(($) => $.legend.to, { name: $t(legend.name), ns: PluginId }) }}
 		</label>
+		<!-- @vue-expect-error | legend.name is dynamic -->
 		<a
 			id="polar-layer-chooser-legend-anchor"
 			:href="legend.url"
-			:aria-label="$t(($) => $.legend.to, { name: legend.name, ns: PluginId })"
+			:aria-label="
+				$t(($) => $.legend.to, { name: $t(legend.name), ns: PluginId })
+			"
 			target="_blank"
 		>
+			<!-- @vue-expect-error | legend.name is dynamic -->
 			<img
 				:src="legend.url"
-				:alt="$t(($) => $.legend.to, { name: legend.name, ns: PluginId })"
+				:alt="$t(($) => $.legend.to, { name: $t(legend.name), ns: PluginId })"
 			/>
 		</a>
 	</LayerInformationCard>

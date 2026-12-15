@@ -348,13 +348,15 @@ export interface GfiPluginOptions extends PlaceablePluginOptions {
 
 	/**
 	 * This method can be used to extend, filter, or otherwise modify a GFI result.
+	 * It may be asynchronous.
 	 *
 	 * @param featuresByLayerId - List of features by layer ID
 	 * @returns Extended, filtered, or otherwise modified result
 	 */
 	afterLoadFunction?: (
 		featuresByLayerId: Record<string, GeoJsonFeature[]>
-	) => Record<string, GeoJsonFeature[]>
+	) =>
+		Record<string, GeoJsonFeature[]> | Promise<Record<string, GeoJsonFeature[]>>
 
 	/**
 	 * The plugin will react to these coordinate positions in the store.

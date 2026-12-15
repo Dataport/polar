@@ -15,7 +15,6 @@ const isReportSelectable = (feature) => isEvenId(feature.get('mmlid'))
 
 const map = await createMap(
 	'polarstern',
-	'https://geoportal-hamburg.de/lgv-config/services-internet.json',
 	{
 		colorScheme,
 		startCenter: [565874, 5934140],
@@ -129,6 +128,7 @@ const map = await createMap(
 		},
 		fullscreen: {},
 	},
+	'https://geoportal-hamburg.de/lgv-config/services-internet.json',
 	(serviceRegister) =>
 		serviceRegister.map((entry) =>
 			entry.id === reports ? toMerged(entry, { clusterDistance: 20 }) : entry

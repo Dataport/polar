@@ -52,6 +52,9 @@ export const retrieveFeaturesForCoordinateOrExtentOnConfiguredLayers = async (
 										coreLayers.find((layer) => layer.id === layerId)?.gfiMode ||
 										mode ||
 										'bboxDot',
+								}).catch((error: unknown) => {
+									console.error(`GFI failed for layer "${layerId}":`, error)
+									return []
 								})
 							)
 								.filter(

@@ -7,8 +7,6 @@ import type { Point } from 'geojson'
 export interface QueryParameters {
 	/**
 	 * Currently used projection of the map.
-	 *
-	 * @internal
 	 */
 	epsg: `EPSG:${string}`
 

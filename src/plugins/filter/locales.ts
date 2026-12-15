@@ -15,6 +15,7 @@ export const resourcesDe = {
 	category: {
 		deselectAll: 'Alle an-/abwählen',
 	},
+	chooseLayer: 'Fachdatensatz auswählen',
 	time: {
 		header: 'Zeitraum',
 		noRestriction: 'Keine Einschränkung',
@@ -36,6 +37,7 @@ export const resourcesEn = {
 	category: {
 		deselectAll: 'De-/select all',
 	},
+	chooseLayer: 'Choose subject data',
 	time: {
 		header: 'Time frame',
 		noRestriction: 'No restriction',

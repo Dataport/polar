@@ -25,7 +25,7 @@ export default defineConfig({
 	],
 	build: {
 		outDir: '.dist.preview',
-		rollupOptions: {
+		rolldownOptions: {
 			input: {
 				main: resolve(import.meta.dirname, 'index.html'),
 				snowbox: resolve(
