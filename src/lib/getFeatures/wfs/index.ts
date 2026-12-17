@@ -5,6 +5,8 @@ import { buildWfsFilter } from './buildWfsFilter'
 import { match } from './match'
 import { parseWfsResponse } from './parse'
 
+export { parseWfsResponse }
+
 /** AbortSignal may be null in order to use it outside typical search scenarios. */
 export async function getWfsFeatures(
 	signal: AbortSignal | null,
