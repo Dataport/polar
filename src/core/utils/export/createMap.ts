@@ -38,7 +38,7 @@ export function createMapElement(
  * This is a convenience function that combines `register`, `createMap` and `fetchServiceRegister`.
  *
  * It inserts the map element by replacing the element with the given ID.
- * The ID and the classes of the container are transferred to the map element.
+ * The ID, the classes and the inline styles of the container are transferred to the map element.
  *
  * ## Additional icons
  *
@@ -111,6 +111,7 @@ export async function createMap(
 	container.classList.forEach((c) => {
 		map.classList.add(c)
 	})
+	map.style.cssText = container.style.cssText
 	container.replaceWith(map)
 	return map
 }

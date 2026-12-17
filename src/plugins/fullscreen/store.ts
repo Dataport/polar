@@ -33,16 +33,19 @@ export const useFullscreenStore = defineStore('plugins/fullscreen', () => {
 	const { spaceDirection } = useSpaceDetector(configuration)
 
 	const targetContainer = computed(() => {
-		if (typeof configuration.value.targetContainer === 'string') {
-			return (
-				document.getElementById(configuration.value.targetContainer) ||
-				document.documentElement
+		const configuredContainer = configuration.value.targetContainer
+		if (typeof configuredContainer === 'string') {
+			const element = document.getElementById(configuredContainer)
+			if (element) {
+				return element
+			}
+			console.error(
+				`The given targetContainer "${configuredContainer}" does not refer to a valid HTML element. Falling back to the map.`
 			)
+		} else if (configuredContainer) {
+			return configuredContainer
 		}
-		if (!configuration.value.targetContainer) {
-			return coreStore.lightElement || document.documentElement
-		}
-		return configuration.value.targetContainer
+		return coreStore.lightElement || document.documentElement
 	})
 
 	const _fullscreenEnabled = ref(false)
@@ -280,6 +283,21 @@ if (import.meta.vitest) {
 		store.fullscreenEnabled = false
 		expect(store.fullscreenEnabled).toBeFalsy()
 		expect(style.position).toBe('relative')
+	})
+
+	test('Fall back to the map if targetContainer id is not found', ({
+		store,
+		coreStore,
+	}) => {
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+		const requestFullscreen = vi.fn(() => Promise.resolve())
+		coreStore.lightElement = { requestFullscreen }
+		coreStore.configuration = {
+			[PluginId]: { targetContainer: 'does-not-exist' },
+		}
+		store.fullscreenEnabled = true
+		expect(requestFullscreen).toHaveBeenCalled()
+		expect(errorSpy).toHaveBeenCalled()
 	})
 }
 

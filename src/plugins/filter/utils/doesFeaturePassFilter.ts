@@ -1,6 +1,5 @@
+import type { Feature } from 'ol'
 import type { FilterState } from '../types'
-
-import { Feature } from 'ol'
 
 import { parseDateWithPattern } from './parseDateWithPattern'
 
@@ -13,7 +12,7 @@ import { parseDateWithPattern } from './parseDateWithPattern'
  */
 export function doesFeaturePassFilter(feature: Feature, filter: FilterState) {
 	const passesKnownValues = Object.entries(filter.knownValues).every(
-		([key, values]) => values.includes(feature.get(key))
+		([key, values]) => values.includes(String(feature.get(key)))
 	)
 	const passesTimeSpan =
 		!filter.timeSpan ||
@@ -26,9 +25,11 @@ export function doesFeaturePassFilter(feature: Feature, filter: FilterState) {
 
 if (import.meta.vitest) {
 	const { expect, test } = import.meta.vitest
+	const { Feature } = await import('ol')
 
 	const feature = new Feature()
 	feature.set('category', 'blue')
+	feature.set('skat', 100)
 	feature.set('time', '2025-01-01')
 
 	const passingTimeSpan = {
@@ -68,6 +69,13 @@ if (import.meta.vitest) {
 			},
 		} satisfies FilterState
 		expect(doesFeaturePassFilter(feature, filter)).toBeFalsy()
+	})
+
+	test('a numeric feature property matches its string category value', () => {
+		const filter = {
+			knownValues: { skat: ['100'] },
+		} satisfies FilterState
+		expect(doesFeaturePassFilter(feature, filter)).toBeTruthy()
 	})
 
 	test('a feature passes the time filter', () => {

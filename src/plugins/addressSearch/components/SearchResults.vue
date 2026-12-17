@@ -41,18 +41,25 @@
 						"
 						@keydown.up.prevent.stop="(event) => focusNextElement(false, event)"
 						@keydown.escape.prevent.stop="escapeResults"
+						@focus="focusIndex = `${i}-${j}`"
+						@blur="focusIndex = ''"
 					>
-						<span class="span-sr-only">{{ feature.title }}</span>
+						<span class="span-sr-only">
+							<!-- @vue-expect-error | Locale keys are dynamic.-->
+							{{ $t(feature.title) }}
+						</span>
 						<!-- eslint-disable vue/no-v-html -->
+						<!-- @vue-expect-error | Locale keys are dynamic.-->
 						<span
 							aria-hidden="true"
-							v-html="strongTitleByInput(feature.title, inputValue)"
+							v-html="strongTitleByInput($t(feature.title), inputValue)"
 						/>
 						<!-- eslint-enable vue/no-v-html -->
 						<component
 							:is="afterResultComponent"
 							v-if="afterResultComponent"
 							:feature="feature"
+							:focus="focusIndex === `${i}-${j}`"
 						/>
 					</li>
 				</template>
@@ -116,6 +123,7 @@ const {
 // Reset opened categories on group change
 watch(selectedGroupId, () => (openCategories.value = []))
 
+const focusIndex = ref('')
 const openCategories = ref<string[]>([])
 
 const results = computed<SearchResult[]>(() =>

@@ -107,7 +107,7 @@ export const useGfiFeatureStore = defineStore('plugins/gfi/feature', () => {
 		)
 
 		if (gfiMainStore.configuration.afterLoadFunction) {
-			result = gfiMainStore.configuration.afterLoadFunction(result)
+			result = await gfiMainStore.configuration.afterLoadFunction(result)
 		}
 
 		if (options.toggleSelection) {

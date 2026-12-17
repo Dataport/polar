@@ -16,6 +16,7 @@ import type { ReverseGeocoderPluginOptions } from '@/plugins/reverseGeocoder'
 import type { RoutingPluginOptions } from '@/plugins/routing'
 import type { ScalePluginOptions } from '@/plugins/scale'
 import type { ToastPluginOptions } from '@/plugins/toast'
+import type { ZoomPluginOptions } from '@/plugins/zoom'
 import type defaults from '../utils/defaults'
 import type { LayerConfiguration } from './layer'
 import type { LocaleOverride } from './locales'
@@ -306,8 +307,11 @@ export interface MapConfiguration extends MasterportalApiConfiguration {
 	 * Regular expression defining URLs that belong to secured services. All requests sent to URLs that fit the regular
 	 * expression will send the JSON Web Token (JWT) found in the store parameter `oidcToken` as a Bearer token in the
 	 * Authorization header of the request. Requests already including an Authorization header will keep the already present one.
+	 *
+	 * A string is interpreted as a regular expression.
+	 * Needed for e.g. configurations stored as JSON.
 	 */
-	secureServiceUrlRegex?: RegExp
+	secureServiceUrlRegex?: RegExp | string
 
 	/**
 	 * Custom theme for POLAR.
@@ -371,6 +375,9 @@ export interface MapConfiguration extends MasterportalApiConfiguration {
 
 	/** Configuration for toast plugin. */
 	toast?: ToastPluginOptions
+
+	/** Configuration for zoom plugin. */
+	zoom?: ZoomPluginOptions
 	/* eslint-enable perfectionist/sort-interfaces */
 }
 
