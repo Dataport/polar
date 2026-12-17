@@ -77,14 +77,18 @@ function getSubMap<K, V>(
 	return subMap
 }
 
-function getViewBoxSize(config: MarkerSVGConfig) {
-	const [, , width, height] = config.viewBox.split(' ').map(Number)
-	return [width, height] as [number, number]
-}
-
-function getViewBoxScale(config: MarkerSVGConfig, canvas: HTMLCanvasElement) {
-	const [width, height] = getViewBoxSize(config)
-	return Math.min(canvas.width / width, canvas.height / height)
+function getViewBoxDimensions(
+	config: MarkerSVGConfig,
+	canvas: HTMLCanvasElement
+) {
+	const [, , width, height] = config.viewBox.split(' ').map(Number) as [
+		number,
+		number,
+		number,
+		number,
+	]
+	const scale = Math.min(canvas.width / width, canvas.height / height)
+	return { width, height, scale }
 }
 
 function viewBoxToCanvas(
@@ -92,8 +96,7 @@ function viewBoxToCanvas(
 	canvas: HTMLCanvasElement,
 	{ x, y }: TextPosition
 ): [number, number] {
-	const [width, height] = getViewBoxSize(config)
-	const scale = getViewBoxScale(config, canvas)
+	const { width, height, scale } = getViewBoxDimensions(config, canvas)
 	return [
 		(canvas.width - width * scale) / 2 + x * scale,
 		(canvas.height - height * scale) / 2 + y * scale,
@@ -129,7 +132,7 @@ function drawNumberedMarker(
 	}
 	const config = getSVGConfig(count, true)
 	const [x, y] = viewBoxToCanvas(config, canvas, config.textPosition)
-	const scale = getViewBoxScale(config, canvas)
+	const { scale } = getViewBoxDimensions(config, canvas)
 	const text = String(count)
 	context.clearRect(0, 0, canvas.width, canvas.height)
 	context.drawImage(markerCanvas, 0, 0)
