@@ -264,7 +264,7 @@ function toggle(category: string) {
 			&:focus {
 				outline: 4px solid
 					var(--kern-color-action-focus-default-contextual, #454b6b);
-				outline-offset: 0px;
+				outline-offset: 0;
 			}
 		}
 	}
