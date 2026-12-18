@@ -98,8 +98,7 @@ export interface IconMenuPluginOptions extends PluginOptions {
 
 	/**
 	 * If {@link MapConfiguration.layout | `mapConfiguration.layers`} is set to `'nineRegions'`, then this parameter
-	 * declares the positioning of the IconMenu. However, if {@link buttonComponent} is not set, then only `"TOP_RIGHT"`
-	 * is allowed as value.
+	 * declares the positioning of the IconMenu.
 	 */
 	layoutTag?: PluginOptions['layoutTag']
 }

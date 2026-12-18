@@ -33,6 +33,9 @@ const props = defineProps<{
 	 * If not given, the window grows away from the place it is rendered at.
 	 */
 	anchor?: HTMLElement | null
+
+	/** Alternatively open the content above or below the anchor. */
+	opensBelowOrAboveAnchor?: boolean
 }>()
 
 const marker = useTemplateRef<HTMLElement>('marker')
@@ -41,7 +44,8 @@ const windowElement = useTemplateRef<HTMLElement>('window')
 const style = useWindowPosition(
 	computed(() => props.anchor ?? marker.value),
 	toRef(props, 'layoutTag'),
-	toRef(props, 'open')
+	toRef(props, 'open'),
+	toRef(props, 'opensBelowOrAboveAnchor')
 )
 
 watch(windowElement, (element) => {

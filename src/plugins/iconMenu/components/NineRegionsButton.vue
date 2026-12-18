@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, inject } from 'vue'
+import { computed } from 'vue'
 
 import PolarIconButton from '@/components/PolarIconButton.vue'
 import { useCoreStore } from '@/core/stores'
@@ -27,8 +27,6 @@ const iconMenuStore = useIconMenuStore()
 const { open, spaceDirection } = storeToRefs(iconMenuStore)
 const active = computed(() => open.value === props.id)
 
-const updateMaxWidth = inject('updateMaxWidth') as () => void
-
 function toggle() {
 	if (open.value === props.id) {
 		open.value = null
@@ -37,6 +35,5 @@ function toggle() {
 		open.value = props.id
 		iconMenuStore.openInMoveHandle(props.id)
 	}
-	updateMaxWidth()
 }
 </script>

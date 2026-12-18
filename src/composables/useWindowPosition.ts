@@ -63,16 +63,18 @@ function placeOnAxis(
  * @param layoutTag - Region the anchor is placed in.
  * @param width - Width of the viewport.
  * @param height - Height of the viewport.
+ * @param opensBelowOrAboveAnchor - Opens the window below or above the anchor instead of beside it.
  * @returns CSS properties for a window with `position: fixed`.
  */
 function getWindowPosition(
 	anchor: DOMRect,
 	layoutTag: `${Row}_${Column}`,
 	width: number,
-	height: number
+	height: number,
+	opensBelowOrAboveAnchor = false
 ): CSSProperties {
 	const [row, column] = layoutTag.split('_') as [Row, Column]
-	const opensBelowOrAboveAnchor = column === 'MIDDLE'
+	opensBelowOrAboveAnchor ||= column === 'MIDDLE'
 	const [x, maxWidth, translateX] = placeOnAxis(
 		column,
 		anchor.left,
@@ -104,11 +106,13 @@ function getWindowPosition(
  * @param anchor - Element the window belongs to, e.g. the button opening it.
  * @param layoutTag - Region the anchor is placed in.
  * @param open - Whether the window is currently shown.
+ * @param opensBelowOrAboveAnchor - Opens the window below or above the anchor instead of beside it.
  */
 export function useWindowPosition(
 	anchor: Ref<HTMLElement | null | undefined>,
 	layoutTag: Ref<PluginOptions['layoutTag']>,
-	open: Ref<boolean>
+	open: Ref<boolean>,
+	opensBelowOrAboveAnchor: Ref<boolean>
 ) {
 	if (layoutTag.value === 'MIDDLE_MIDDLE') {
 		console.warn(
@@ -126,7 +130,8 @@ export function useWindowPosition(
 			anchor.value.getBoundingClientRect(),
 			layoutTag.value,
 			document.documentElement.clientWidth,
-			document.documentElement.clientHeight
+			document.documentElement.clientHeight,
+			opensBelowOrAboveAnchor.value
 		)
 	}
 	// If open, anchor or even layoutTag changes, this calls update
@@ -211,6 +216,20 @@ if (import.meta.vitest) {
 		}
 	)
 
+	test('a window in TOP_RIGHT can open below a row of buttons, aligned with its right edge', () => {
+		expect(
+			getWindowPosition(
+				new DOMRect(800, 10, 190, 40),
+				'TOP_RIGHT',
+				1000,
+				800,
+				true
+			)
+		).toEqual(
+			expect.objectContaining({ right: `max(${margin}, 10px)`, top: startAt50 })
+		)
+	})
+
 	test('a window keeps its distance to the viewport if its anchor is partially scrolled out', () => {
 		expect(
 			getWindowPosition(new DOMRect(10, -20, 40, 40), 'TOP_LEFT', 1000, 800)
@@ -224,7 +243,8 @@ if (import.meta.vitest) {
 			useWindowPosition(
 				ref(document.createElement('button')),
 				ref('TOP_LEFT' as const),
-				open
+				open,
+				ref(false)
 			)
 		)
 
@@ -243,7 +263,12 @@ if (import.meta.vitest) {
 		const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 		const scope = effectScope()
 		scope.run(() =>
-			useWindowPosition(ref(null), ref('MIDDLE_MIDDLE' as const), ref(false))
+			useWindowPosition(
+				ref(null),
+				ref('MIDDLE_MIDDLE' as const),
+				ref(false),
+				ref(false)
+			)
 		)
 		expect(warnSpy).toHaveBeenCalled()
 		scope.stop()
