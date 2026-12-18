@@ -107,17 +107,36 @@ export default defineConfig(({ mode }) => ({
 			},
 		}),
 		vueDevTools(),
-		dts({
-			// Unbundled, so entries reference shared types instead of copying them.
-			insertTypesEntry: true,
-			processor: 'vue',
-			tsconfigPath: './src/tsconfig.json',
-			exclude: ['src/**/*.spec.ts', 'src/test/**'],
-			compilerOptions: { stripInternal: true },
-			beforeWriteFile: (_, content) => ({
-				content: stripDocHidden(content),
-			}),
-		}),
+		// Types are only shipped with the regular build; the standalone build reuses them.
+		...(mode === 'standalone'
+			? [
+					{
+						// The CSS is identical to the regular build's `polar.css`.
+						name: 'polar:skip-standalone-css',
+						enforce: 'post' as const,
+						generateBundle(_: unknown, bundle: Record<string, unknown>) {
+							Object.keys(bundle)
+								.filter((fileName) => fileName.endsWith('.css'))
+								.forEach((fileName) => {
+									// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+									delete bundle[fileName]
+								})
+						},
+					},
+				]
+			: [
+					dts({
+						// Unbundled, so entries reference shared types instead of copying them.
+						insertTypesEntry: true,
+						processor: 'vue',
+						tsconfigPath: './src/tsconfig.json',
+						exclude: ['src/**/*.spec.ts', 'src/test/**'],
+						compilerOptions: { stripInternal: true },
+						beforeWriteFile: (_, content) => ({
+							content: stripDocHidden(content),
+						}),
+					}),
+				]),
 		...(mode === 'development'
 			? [
 					checker({
@@ -166,9 +185,14 @@ export default defineConfig(({ mode }) => ({
 		},
 		sourcemap: true,
 		target: 'esnext',
-		rolldownOptions: {
-			external: ['vue', 'pinia', 'ol', /^ol\//, 'i18next', 'i18next-vue'],
-		},
+		// The standalone build bundles all dependencies so that it can be used without a bundler.
+		...(mode === 'standalone'
+			? { outDir: 'dist/standalone' }
+			: {
+					rolldownOptions: {
+						external: ['vue', 'pinia', 'ol', /^ol\//, 'i18next', 'i18next-vue'],
+					},
+				}),
 	},
 	server: {
 		port: 1234,
