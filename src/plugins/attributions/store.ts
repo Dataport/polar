@@ -21,7 +21,7 @@ import { getVisibleLayers } from './utils/getVisibleLayers'
 const isPlaceableConfiguration = (
 	configuration: Ref<AttributionsPluginOptions>
 ): configuration is Ref<PlaceablePluginOptions> =>
-	configuration.value.renderType !== 'footer'
+	configuration.value.renderType !== 'alwaysOpen'
 
 /**
  * @function
