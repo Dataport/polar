@@ -134,8 +134,6 @@ export interface LayerBoundPluginOptions extends PluginOptions {
 	/**
 	 * Set to check whether something should be restricted to an area defined by a layer.
 	 *
-	 * If
-	 *
 	 * @example
 	 * ```
 	 * {
