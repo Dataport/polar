@@ -1,6 +1,6 @@
 <template>
 	<PolarCard
-		:style="`width: ${width}; max-width: ${maxWidth}`"
+		:style="`width: ${width}px; max-width: ${maxWidth}px`"
 		:class="
 			renderType === 'footer' && layout === 'nineRegions'
 				? 'polar-plugin-attributions-footer'
