@@ -1,13 +1,12 @@
 <template>
 	<PolarCard
 		:style="style"
-		:class="
-			renderType === 'footer' && layout === 'nineRegions'
-				? 'polar-plugin-attributions-footer'
-				: ''
-		"
+		:class="{
+			'polar-plugin-attributions-always-open':
+				renderType === 'alwaysOpen' && layout === 'nineRegions',
+		}"
 	>
-		<header v-if="renderType !== 'footer'" class="kern-card__header">
+		<header v-if="renderType !== 'alwaysOpen'" class="kern-card__header">
 			<h2 class="kern-title">{{ $t(($) => $.title, { ns: PluginId }) }}</h2>
 		</header>
 		<section ref="sources" class="kern-card__body">
@@ -86,7 +85,7 @@ onMounted(() => {
 	}
 }
 
-.polar-plugin-attributions-footer {
+.polar-plugin-attributions-always-open {
 	margin: var(--kern-metric-space-small);
 }
 </style>
