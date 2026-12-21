@@ -1,7 +1,7 @@
 import type { CSSProperties, Ref } from 'vue'
 import type { PluginOptions } from '@/core'
 
-import { onScopeDispose, ref, watchPostEffect } from 'vue'
+import { useFixedPosition } from '@/composables/useFixedPosition'
 
 type Row = 'TOP' | 'MIDDLE' | 'BOTTOM'
 type Column = 'LEFT' | 'MIDDLE' | 'RIGHT'
@@ -120,35 +120,22 @@ export function useWindowPosition(
 		)
 	}
 
-	const style = ref<CSSProperties>({})
-
-	function update() {
-		if (!open.value || !anchor.value || !layoutTag.value) {
-			return
-		}
-		style.value = getWindowPosition(
-			anchor.value.getBoundingClientRect(),
-			layoutTag.value,
-			document.documentElement.clientWidth,
-			document.documentElement.clientHeight,
-			opensBelowOrAboveAnchor.value
-		)
-	}
-	// If open, anchor or even layoutTag changes, this calls update
-	watchPostEffect(update)
-	addEventListener('resize', update)
-	addEventListener('scroll', update, { capture: true, passive: true })
-	onScopeDispose(() => {
-		removeEventListener('resize', update)
-		removeEventListener('scroll', update, { capture: true })
-	})
-
-	return style
+	return useFixedPosition(anchor, open, (rect) =>
+		layoutTag.value
+			? getWindowPosition(
+					rect,
+					layoutTag.value,
+					document.documentElement.clientWidth,
+					document.documentElement.clientHeight,
+					opensBelowOrAboveAnchor.value
+				)
+			: {}
+	)
 }
 
 if (import.meta.vitest) {
 	const { expect, test, vi } = import.meta.vitest
-	const { effectScope, nextTick } = await import('vue')
+	const { effectScope, ref } = await import('vue')
 
 	const margin = 'var(--kern-metric-space-small)'
 	const startAt50 = `max(${margin}, calc(50px + ${margin}))`
@@ -234,29 +221,6 @@ if (import.meta.vitest) {
 		expect(
 			getWindowPosition(new DOMRect(10, -20, 40, 40), 'TOP_LEFT', 1000, 800)
 		).toEqual(expect.objectContaining({ top: `max(${margin}, -20px)` }))
-	})
-
-	test('the position is only calculated while the window is open', async () => {
-		const open = ref(false)
-		const scope = effectScope()
-		const style = scope.run(() =>
-			useWindowPosition(
-				ref(document.createElement('button')),
-				ref('TOP_LEFT' as const),
-				open,
-				ref(false)
-			)
-		)
-
-		await nextTick()
-		expect(style?.value).toEqual({})
-
-		open.value = true
-		await nextTick()
-		expect(style?.value).toEqual(
-			expect.objectContaining({ left: `max(${margin}, calc(0px + ${margin}))` })
-		)
-		scope.stop()
 	})
 
 	test('a window in MIDDLE_MIDDLE leads to a warning', () => {

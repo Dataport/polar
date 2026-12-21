@@ -105,6 +105,9 @@ export const useToastStore = defineStore('plugins/toast', () => {
 		 * @returns `true` if the toast could be found and removed, `false` otherwise
 		 */
 		removeToast,
+
+		/** @internal */
+		configuration,
 	}
 })
 
