@@ -17,11 +17,10 @@ yarn add @polar/polar`,
 
 const map = await createMap(
   'map-container', /* id of the element to replace */
-  'https://example.com/services.json', /* or pass an array */
   {
     /* General and plugin configuration should be added here */
   },
-  enabledPlugins: [ /* add plugins that you want to use */ ],
+  'https://example.com/services.json', /* or pass an array */
 )`,
 
 	advanced: `/* Add plugins and subscribe to store changes */

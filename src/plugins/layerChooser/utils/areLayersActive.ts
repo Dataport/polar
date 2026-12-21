@@ -16,5 +16,6 @@ export const areLayersActive = (layers: LayerConfiguration[], zoom: number) =>
 		if (typeof maxZoom === 'undefined') {
 			maxZoom = Number.MAX_SAFE_INTEGER
 		}
-		return minZoom < zoom && zoom < maxZoom
+		// Mirrors the OpenLayers logic. `minZoom` is exclusive (already reduced by one in `mapZoomOffset`), `maxZoom` is inclusive.
+		return minZoom < zoom && zoom <= maxZoom
 	})

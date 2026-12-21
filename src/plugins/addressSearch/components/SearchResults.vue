@@ -41,18 +41,25 @@
 						"
 						@keydown.up.prevent.stop="(event) => focusNextElement(false, event)"
 						@keydown.escape.prevent.stop="escapeResults"
+						@focus="focusIndex = `${i}-${j}`"
+						@blur="focusIndex = ''"
 					>
-						<span class="span-sr-only">{{ feature.title }}</span>
+						<span class="span-sr-only">
+							<!-- @vue-expect-error | Locale keys are dynamic.-->
+							{{ $t(feature.title) }}
+						</span>
 						<!-- eslint-disable vue/no-v-html -->
+						<!-- @vue-expect-error | Locale keys are dynamic.-->
 						<span
 							aria-hidden="true"
-							v-html="strongTitleByInput(feature.title, inputValue)"
+							v-html="strongTitleByInput($t(feature.title), inputValue)"
 						/>
 						<!-- eslint-enable vue/no-v-html -->
 						<component
 							:is="afterResultComponent"
 							v-if="afterResultComponent"
 							:feature="feature"
+							:focus="focusIndex === `${i}-${j}`"
 						/>
 					</li>
 				</template>
@@ -116,6 +123,7 @@ const {
 // Reset opened categories on group change
 watch(selectedGroupId, () => (openCategories.value = []))
 
+const focusIndex = ref('')
 const openCategories = ref<string[]>([])
 
 const results = computed<SearchResult[]>(() =>
@@ -231,6 +239,9 @@ function toggle(category: string) {
 	}
 
 	ul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--kern-metric-space-x-small);
 		margin: 0;
 		padding: 0;
 
@@ -242,12 +253,18 @@ function toggle(category: string) {
 			margin: var(--kern-metric-space-none) var(--kern-metric-space-small);
 			border-radius: var(--kern-metric-border-radius-default);
 			color: var(--kern-color-layout-text-default);
-			transition: 0.3s cubic-bezier(0.25, 0.8, 0.5, 1);
+			transition: background-color 0.3s cubic-bezier(0.25, 0.8, 0.5, 1);
 
 			&:hover,
 			&:focus {
 				background-color: var(--kern-color-layout-background-hued);
 				cursor: pointer;
+			}
+
+			&:focus {
+				outline: 4px solid
+					var(--kern-color-action-focus-default-contextual, #454b6b);
+				outline-offset: 0;
 			}
 		}
 	}

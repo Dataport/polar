@@ -84,6 +84,7 @@ export interface AddressSearchPluginOptions extends PluginOptions {
 	/**
 	 * An object with named search functions added to the existing set of
 	 * configurable search methods.
+	 * The `title` of returned features may be a locale key.
 	 */
 	customSearchMethods?: Record<string, SearchMethodFunction>
 
@@ -91,7 +92,7 @@ export interface AddressSearchPluginOptions extends PluginOptions {
 	 * An object that maps categoryIds to functions.
 	 * These functions are then called inplace of the default `selectResult`
 	 * implementation. This allows overriding selection behaviour.
-	 * Use `''` as the key for categoryless results.
+	 * Use `'default'` as the key for categoryless results.
 	 */
 	customSelectResult?: Record<string, SelectResultFunction>
 
@@ -163,18 +164,6 @@ export interface SearchMethodConfiguration {
 	groupId?: string
 
 	/**
-	 * Hint that is displayed below the input field if no other plugin-state-based hint is to be displayed.
-	 * Can be a locale key. If grouped with other services, the group's hint will be used instead.
-	 */
-	hint?: string
-
-	/**
-	 * Display label.
-	 * Can be a locale key. If grouped with other services, the group's label will be used instead.
-	 */
-	label?: string
-
-	/**
 	 * The object further describes details for the search request.
 	 * Its contents vary by service type, see {@link BKGParameters}, {@link MpapiParameters}, {@link WfsParameters} or {@link NominatimParameters}.
 	 */
@@ -183,6 +172,7 @@ export interface SearchMethodConfiguration {
 	/**
 	 * The function will receive the full FeatureCollection object that may be reduced before returning it.
 	 * The resultModifier function will be called before adding anything to the store.
+	 * The `title` of returned features may be a locale key.
 	 * Programming knowledge required.
 	 */
 	resultModifier?: (

@@ -31,8 +31,8 @@ onMounted(async () => {
 	try {
 		const map = await createMap(
 			heroMapContainerId,
-			heroMapServiceRegisterUrl,
-			heroMapConfiguration
+			heroMapConfiguration,
+			heroMapServiceRegisterUrl
 		)
 		map.store.removePlugin('scale')
 		addPlugins(map, [

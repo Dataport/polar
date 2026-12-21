@@ -1,6 +1,9 @@
 <template>
 	<LayerInformationCard identifier="options" id-name="openedOptionsId">
-		<PolarInputGroup :legend="$t(($) => $.layerHeader, { ns: PluginId, name })">
+		<!-- @vue-expect-error | name is dynamic -->
+		<PolarInputGroup
+			:legend="$t(($) => $.layerHeader, { ns: PluginId, name: $t(name) })"
+		>
 			<div
 				v-for="{ displayName, layerImage, layerName } in options"
 				:key="`polar-layer-chooser-mask-options-checkbox-${layerName}`"
@@ -17,7 +20,8 @@
 						activeLayers.length === 1 && activeLayers.includes(layerName)
 					"
 				>
-					{{ displayName }}
+					<!-- @vue-expect-error | displayName is dynamic -->
+					{{ $t(displayName) }}
 				</PolarInput>
 			</div>
 		</PolarInputGroup>
