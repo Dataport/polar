@@ -143,7 +143,7 @@
 		"tsarch": "^5.4.1",
 		"typedoc": "^0.28.20",
 		"typedoc-plugin-vue": "^1.5.0",
-		"typescript": "~6.0.3",
+		"typescript": "~7.1.2",
 		"unplugin-dts": "^1.1.2",
 		"vite": "^8.4.4",
 		"vite-plugin-checker": "^1.1.0",
