@@ -1,33 +1,37 @@
 import type { Ref } from 'vue'
 
-import { onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 
 import { useCoreStore } from '@/core/stores'
 
+const marker = 'data-keep-on-top'
+
 /**
- * Keeps a shown popover above popovers that are opened later, e.g. windows.
+ * Shows a popover and keeps it above other popovers that are opened later, e.g. windows.
+ * Other popover containers are ignored to prevent them from endlessly raising each other.
  *
- * @param popover - Popover to keep on top.
- * @param ignore - Selector of popovers that do not move `popover` to the top,
- * e.g. other popovers kept on top, as they would otherwise endlessly raise each other.
+ * @param popover - Popover to show and keep on top.
  */
-export function useKeepOnTop(
-	popover: Ref<HTMLElement | null | undefined>,
-	ignore: string
-) {
+export function useKeepOnTop(popover: Ref<HTMLElement | null | undefined>) {
 	const coreStore = useCoreStore()
+
+	watch(popover, (element) => {
+		// Marked before being shown, so other popovers kept on top ignore its opening.
+		element?.setAttribute(marker, '')
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Not available in older browsers
+		element?.showPopover?.()
+	})
 
 	/**
 	 * Windows opened later lie above this popover, thus showing this popover again puts them on top.
 	 * Doing so in a microtask after `beforetoggle` lets the order stay correct
 	 * as this happens before the window is rendered and the other windows are shown.
-	 * Listed popover containers are ignored to prevent them from endlessly raising each other.
 	 */
 	function keepOnTop(event: Event) {
 		if (
 			popover.value &&
 			(event as ToggleEvent).newState === 'open' &&
-			!(event.target as Element).matches(ignore)
+			!(event.target as Element).hasAttribute(marker)
 		) {
 			queueMicrotask(() => {
 				popover.value?.hidePopover()

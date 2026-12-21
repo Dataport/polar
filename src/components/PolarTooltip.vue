@@ -71,9 +71,7 @@ const style = useFixedPosition(
 	})
 )
 
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Not available in older browsers
-watch(tooltip, (element) => element?.showPopover?.())
-useKeepOnTop(tooltip, '.polar-tooltip, .polar-plugin-toast-container')
+useKeepOnTop(tooltip)
 
 // Hides the tooltip of a focused button while it overlaps the tooltip of a hovered button.
 // Waits a frame for both tooltips to be positioned.

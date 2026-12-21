@@ -70,9 +70,7 @@ watch(
 	{ immediate: true }
 )
 
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Not available in older browsers
-watch(container, (element) => element?.showPopover?.())
-useKeepOnTop(container, '.polar-plugin-toast-container')
+useKeepOnTop(container)
 </script>
 
 <style scoped>
