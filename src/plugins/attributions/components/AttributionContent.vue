@@ -60,7 +60,11 @@ const style = computed(() =>
 	renderType.value === 'independent'
 		? {
 				width: `${attributionsStore.windowWidth}px`,
-				maxWidth: `${coreStore.hasWindowSize && coreStore.hasSmallWidth ? coreStore.clientWidth * 0.85 : 1080}px`,
+				// The window already limits the size to the viewport
+				maxWidth:
+					layout.value === 'nineRegions'
+						? '100%'
+						: `${coreStore.hasWindowSize && coreStore.hasSmallWidth ? coreStore.clientWidth * 0.85 : 1080}px`,
 			}
 		: {}
 )
@@ -77,12 +81,8 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.kern-card {
-	margin: 0 var(--kern-metric-space-small);
-
-	.kern-body {
-		padding: 0;
-	}
+.kern-body {
+	padding: 0;
 }
 
 .polar-plugin-attributions-always-open {
