@@ -86,6 +86,7 @@ type SvgShadowPath = string
 
 /**
  * The MarkerSVGConfig contains the SVG-informations needed to create the svg for the marker.
+ * @docHidden
  */
 export interface MarkerSVGConfig {
 	/**
