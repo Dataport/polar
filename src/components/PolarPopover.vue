@@ -5,7 +5,7 @@
 			:aria-expanded="open"
 			:hint="hint"
 			:icon="icon"
-			:tooltip-position="layoutTag?.includes('RIGHT') ? 'left' : 'right'"
+			:tooltip-position="spaceDirection"
 			@click="open = !open"
 		/>
 		<PolarWindow :open="open" :layout-tag="layoutTag" :anchor="anchor">
@@ -17,12 +17,13 @@
 <script setup lang="ts">
 import type { PluginOptions } from '@/core'
 
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 import PolarIconButton from '@/components/PolarIconButton.vue'
 import PolarWindow from '@/components/PolarWindow.vue'
+import { useSpaceDetector } from '@/composables/spaceDetector'
 
-defineProps<{
+const props = defineProps<{
 	hint: string
 	icon: string
 	layoutTag?: PluginOptions['layoutTag']
@@ -31,6 +32,9 @@ defineProps<{
 const open = defineModel<boolean>('open', { default: false })
 
 const anchor = useTemplateRef<HTMLElement>('anchor')
+const { spaceDirection } = useSpaceDetector(
+	computed(() => ({ layoutTag: props.layoutTag }))
+)
 </script>
 
 <style scoped>
