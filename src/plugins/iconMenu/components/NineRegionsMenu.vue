@@ -47,7 +47,9 @@
 				<PolarWindow
 					:open="open === item.plugin.id && (!hasWindowSize || !hasSmallWidth)"
 					:layout-tag="layoutTag"
-					:anchor="menu"
+					:anchor="
+						item.anchorToButton ? (menu?.children[index] as HTMLElement) : menu
+					"
 					:opens-below-or-above-anchor="horizontal"
 				>
 					<component :is="item.plugin.component" />

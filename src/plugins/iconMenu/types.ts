@@ -10,6 +10,14 @@ export interface Menu {
 	plugin: PluginContainer
 
 	/**
+	 * Opens the content next to the entry's button instead of at the edge of the menu.
+	 *
+	 * @defaultValue `false`
+	 * @remarks This is especially relevant for the Export plugin whose formats extend from its button.
+	 */
+	anchorToButton?: boolean
+
+	/**
 	 * Adds possibility to disable some entries on mobile.
 	 *
 	 * @defaultValue `false`
