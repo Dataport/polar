@@ -22,17 +22,10 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import {
-	computed,
-	onBeforeUnmount,
-	onMounted,
-	ref,
-	toValue,
-	useTemplateRef,
-	watch,
-} from 'vue'
+import { computed, ref, toValue, useTemplateRef, watch } from 'vue'
 
 import { useFixedPosition } from '@/composables/useFixedPosition'
+import { useKeepOnTop } from '@/composables/useKeepOnTop'
 import { useCoreStore } from '@/core/stores'
 
 import { useToastStore } from '../store'
@@ -79,30 +72,7 @@ watch(
 
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Not available in older browsers
 watch(container, (element) => element?.showPopover?.())
-
-/**
- * Windows opened later lie above the toasts, thus showing the toasts again puts them on top.
- * Doing so in a microtask after `beforetoggle` lets the order stay correct
- * as this happens before the window is rendered and the other windows are shown.
- * Other toast containers are ignored to prevent them from endlessly raising each other.
- */
-function keepOnTop(event: Event) {
-	if (
-		(event as ToggleEvent).newState === 'open' &&
-		!(event.target as Element).matches('.polar-plugin-toast-container')
-	) {
-		queueMicrotask(() => {
-			container.value?.hidePopover()
-			container.value?.showPopover()
-		})
-	}
-}
-onMounted(() =>
-	coreStore.shadowRoot?.addEventListener('beforetoggle', keepOnTop, true)
-)
-onBeforeUnmount(() =>
-	coreStore.shadowRoot?.removeEventListener('beforetoggle', keepOnTop, true)
-)
+useKeepOnTop(container, '.polar-plugin-toast-container')
 </script>
 
 <style scoped>
