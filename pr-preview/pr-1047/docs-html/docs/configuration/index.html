@@ -833,7 +833,6 @@
 
 await createMap(
     'map',
-    '../services.json',
     {
         startCenter: [573575, 6018990],
         layers: [
@@ -846,7 +845,8 @@ await createMap(
         ],
         layout: 'nineRegions',
         scale: {},
-    }
+    },
+    '../services.json'
 )
 </code></pre>
 <p>The repository includes a minimal <a href="../services.json"><code>services.json</code></a> for this example. It defines the <code>23420</code> basemap as a WMS background layer. Replace it with your own service register when integrating POLAR into an application. See the <a href="../reference/">API Reference</a> for the complete configuration types and plugin options.</p>
