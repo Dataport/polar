@@ -46,10 +46,11 @@ export const makeSingleMarkerSvg = (
 }
 
 export const makeMultiMarkerSvg = (
-	{ fill, clusterSize, stroke, clusterCount }: Required<MarkerStyle>,
+	{ fill, clusterSize, stroke }: MarkerStyle,
+	count: number,
 	displayFeatureCount: boolean
 ) => {
-	const svgConfig = getSVGConfig(clusterCount, displayFeatureCount)
+	const svgConfig = getSVGConfig(count, displayFeatureCount)
 	return svgConfig.pinShape === 'circle'
 		? `${prefix}${encodeSVG(`
 <svg width="${clusterSize[0]}" height="${clusterSize[1]}"

@@ -244,13 +244,11 @@ export class MarkerStyleFactory {
 			// in case numbers were requested before markers were ready (edgiest of cases)
 			this.#redrawNumberedStyles()
 		}
-		image.src =
-			count > 1
-				? makeMultiMarkerSvg(
-						{ ...style, clusterCount: count },
-						displayFeatureCount
-					)
-				: makeSingleMarkerSvg(style, count, displayFeatureCount)
+		image.src = (count > 1 ? makeMultiMarkerSvg : makeSingleMarkerSvg)(
+			style,
+			count,
+			displayFeatureCount
+		)
 		return marker
 	}
 

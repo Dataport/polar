@@ -71,12 +71,6 @@ export interface MarkerStyle {
 	 * @defaultValue `'2'`
 	 */
 	strokeWidth: string | number
-
-	/**
-	 * Text to display on the marker.
-	 *
-	 */
-	clusterCount?: number
 }
 
 /**
