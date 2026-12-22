@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, ref, toValue, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, ref, toValue, useTemplateRef, watch } from 'vue'
 
 import { useFixedPosition } from '@/composables/useFixedPosition'
 import { useKeepOnTop } from '@/composables/useKeepOnTop'
@@ -54,20 +54,32 @@ const style = useFixedPosition(
 )
 
 const announcement = ref({ id: 0, text: '' })
+function announce(from: number) {
+	announcement.value = {
+		id: announcement.value.id + 1,
+		text: toasts.value
+			.slice(from)
+			.map(({ text }) => toValue(text))
+			.join(' '),
+	}
+}
+// Waiting a bit let's screenReaders catch up and read initially present toasts
+let registered = false
+onMounted(() =>
+	setTimeout(() => {
+		registered = true
+		if (toasts.value.length) {
+			announce(0)
+		}
+	}, 100)
+)
 watch(
 	() => toasts.value.length,
-	(length, oldLength = 0) => {
-		if (length > oldLength) {
-			announcement.value = {
-				id: announcement.value.id + 1,
-				text: toasts.value
-					.slice(oldLength)
-					.map(({ text }) => toValue(text))
-					.join(' '),
-			}
+	(length, oldLength) => {
+		if (registered && length > oldLength) {
+			announce(oldLength)
 		}
-	},
-	{ immediate: true }
+	}
 )
 
 useKeepOnTop(container)
