@@ -7,6 +7,19 @@ import { useCoreStore } from '@/core/stores'
 const marker = 'data-keep-on-top'
 
 /**
+ * Moves the given popover above all other popovers by showing it again.
+ *
+ * @param popover - Popover to move to the top.
+ */
+export function raise(popover: HTMLElement | null | undefined) {
+	// Not available in older browsers and jsdom
+	if (popover?.showPopover) {
+		popover.hidePopover()
+		popover.showPopover()
+	}
+}
+
+/**
  * Shows a popover and keeps it above other popovers that are opened later, e.g. windows.
  * Other popover containers are ignored to prevent them from endlessly raising each other.
  *
@@ -34,8 +47,7 @@ export function useKeepOnTop(popover: Ref<HTMLElement | null | undefined>) {
 			!(event.target as Element).hasAttribute(marker)
 		) {
 			queueMicrotask(() => {
-				popover.value?.hidePopover()
-				popover.value?.showPopover()
+				raise(popover.value)
 			})
 		}
 	}

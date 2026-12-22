@@ -16,6 +16,7 @@ import type { PluginOptions } from '@/core'
 
 import { computed, toRef, useTemplateRef, watch } from 'vue'
 
+import { raise } from '@/composables/useKeepOnTop'
 import { useWindowPosition } from '@/composables/useWindowPosition'
 
 const props = defineProps<{
@@ -51,6 +52,13 @@ const style = useWindowPosition(
 watch(windowElement, (element) => {
 	// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Not available in older browsers and jsdom
 	element?.showPopover?.()
+})
+
+defineExpose({
+	/** Moves the windowElement above all other windows. */
+	raise() {
+		raise(windowElement.value)
+	},
 })
 </script>
 

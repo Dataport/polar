@@ -39,8 +39,11 @@ function placeOnAxis(
 	const fromStart = region === 'LEFT' || region === 'TOP'
 	const nearSide = fromStart ? start : viewportSize - end
 	const farSide = fromStart ? end : viewportSize - start
+	// Beside a button, the window keeps a gap. Without an anchor (e.g. independent GFI), it starts right at its place.
 	const offset = `max(${margin}, ${
-		opensBesideAnchor ? `calc(${farSide}px + ${margin})` : `${nearSide}px`
+		opensBesideAnchor && end > start
+			? `calc(${farSide}px + ${margin})`
+			: `${nearSide}px`
 	})`
 	return [
 		offset,
@@ -221,6 +224,17 @@ if (import.meta.vitest) {
 		expect(
 			getWindowPosition(new DOMRect(10, -20, 40, 40), 'TOP_LEFT', 1000, 800)
 		).toEqual(expect.objectContaining({ top: `max(${margin}, -20px)` }))
+	})
+
+	test('a window starts directly at an anchor without size', () => {
+		expect(
+			getWindowPosition(new DOMRect(10, 10, 0, 0), 'TOP_LEFT', 1000, 800)
+		).toEqual(
+			expect.objectContaining({
+				left: `max(${margin}, 10px)`,
+				top: `max(${margin}, 10px)`,
+			})
+		)
 	})
 
 	test('a window in MIDDLE_MIDDLE leads to a warning', () => {
