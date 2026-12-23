@@ -34,6 +34,8 @@ function show(
 	condition: Ref<boolean> | null = null,
 	displayTime: number = 2000
 ) {
+	hide()
+
 	messageWatcher.value = watch(
 		messageText,
 		(value) => {
