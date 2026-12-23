@@ -4,8 +4,7 @@
 		ref="handleElement"
 		tabindex="0"
 		@keydown.stop="moveHandle($event.key)"
-		@mousedown.stop="onMouseDown"
-		@touchstart.stop="onTouchStart"
+		@pointerdown.stop="startMoving"
 	>
 		<span class="kern-icon kern-icon--drag-handle" aria-hidden="true" />
 		<div
@@ -28,33 +27,19 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import {
-	computed,
-	onBeforeUnmount,
-	onMounted,
-	ref,
-	useTemplateRef,
-	watch,
-} from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import KernButton from '@/components/kern/KernButton.vue'
 
 import { useCoreStore } from '../stores'
 import { useMoveHandleStore } from '../stores/moveHandle'
 
-type MoveEventName = 'touchmove' | 'mousemove'
-interface MoveEventNames {
-	end: 'touchend' | 'mouseup'
-	move: MoveEventName
-}
-type PolarMoveEvent = MouseEvent | TouchEvent
-
 const minHeight = 0.1
 
+let activePointerId: number | null = null
 let initialCursorY = 0
 let preMoveHandleTop = 0
 let resizeObserver: null | ResizeObserver = null
-let touchDevice = false
 
 const coreStore = useCoreStore()
 const moveHandleStore = useMoveHandleStore()
@@ -66,12 +51,6 @@ const handleElement = useTemplateRef<HTMLDivElement>('handleElement')
 
 const isMoving = ref(false)
 const maxHeight = ref(Number.MAX_SAFE_INTEGER)
-
-const moveEventNames = computed<MoveEventNames>(() => {
-	return touchDevice
-		? { move: 'touchmove', end: 'touchend' }
-		: { move: 'mousemove', end: 'mouseup' }
-})
 
 onMounted(() => {
 	const { clientHeight } = (coreStore.shadowRoot as ShadowRoot).host
@@ -104,21 +83,18 @@ watch(deviceIsHorizontal, (newValue) => {
 	}
 })
 watch(isMoving, (newValue) => {
-	const { move, end } = moveEventNames.value
+	const handle = handleElement.value as HTMLDivElement
+	handle.classList.toggle('polar-move-handle-is-moving', newValue)
 
 	if (newValue) {
-		;(handleElement.value as HTMLDivElement).classList.add(
-			'polar-move-handle-is-moving'
-		)
-		document.addEventListener<MoveEventName>(move, onMove, { passive: false })
-		document.addEventListener(end, onMoveEnd, { once: true })
+		document.addEventListener('pointermove', onMove)
+		document.addEventListener('pointerup', onMoveEnd)
+		document.addEventListener('pointercancel', onMoveEnd)
 		return
 	}
-	;(handleElement.value as HTMLDivElement).classList.remove(
-		'polar-move-handle-is-moving'
-	)
-	document.removeEventListener<MoveEventName>(move, onMove)
-	document.removeEventListener(end, onMoveEnd)
+	document.removeEventListener('pointermove', onMove)
+	document.removeEventListener('pointerup', onMoveEnd)
+	document.removeEventListener('pointercancel', onMoveEnd)
 })
 watch(maxHeight, (newValue, oldValue) => {
 	// reset position if content shrank
@@ -157,25 +133,10 @@ function moveHandle(key: string) {
 	}
 }
 
-function onMouseDown(event: PolarMoveEvent) {
-	touchDevice = false
-	startMoving(event)
-}
-
-function onMove(event: PolarMoveEvent) {
-	// Prevents native touch gestures (e.g. pull-to-refresh) while dragging.
-	if (event instanceof TouchEvent) {
-		event.preventDefault()
+function onMove({ clientX, clientY, pointerId }: PointerEvent) {
+	if (pointerId !== activePointerId) {
+		return
 	}
-	const clientX =
-		event instanceof MouseEvent
-			? event.clientX
-			: (event.touches[0] as Touch).clientX
-	const clientY =
-		event instanceof MouseEvent
-			? event.clientY
-			: (event.touches[0] as Touch).clientY
-	const deltaY = clientY - initialCursorY
 
 	if (
 		clientX < 0 ||
@@ -185,23 +146,15 @@ function onMove(event: PolarMoveEvent) {
 	) {
 		isMoving.value = false
 	}
-	setNewPosition(deltaY)
+	setNewPosition(clientY - initialCursorY)
 }
 
-function onMoveEnd() {
+function onMoveEnd({ pointerId }: PointerEvent) {
+	if (pointerId !== activePointerId) {
+		return
+	}
+	activePointerId = null
 	isMoving.value = false
-}
-
-function onTouchStart(event: PolarMoveEvent) {
-	touchDevice = true
-	startMoving(event)
-}
-
-function saveInitialCursorCoordinates(event: PolarMoveEvent) {
-	initialCursorY =
-		event instanceof MouseEvent
-			? event.clientY
-			: (event.touches[0] as Touch).clientY
 }
 
 function savePreMoveHandleTop() {
@@ -216,8 +169,13 @@ function setNewPosition(deltaY: number) {
 	)}px`
 }
 
-function startMoving(event: PolarMoveEvent) {
-	saveInitialCursorCoordinates(event)
+function startMoving(event: PointerEvent) {
+	// Only react to the first finger, the pen tip or the primary mouse button.
+	if (!event.isPrimary || event.button !== 0) {
+		return
+	}
+	activePointerId = event.pointerId
+	initialCursorY = event.clientY
 	savePreMoveHandleTop()
 	isMoving.value = true
 }
@@ -239,6 +197,8 @@ function updateMaxHeight() {
 	align-items: center;
 	background: var(--kern-color-layout-background-default);
 	cursor: ns-resize;
+	/* Prevents native touch gestures (e.g. pull-to-refresh) while dragging. */
+	touch-action: none;
 	box-shadow:
 		rgba(0, 0, 0, 0.3) 0 19px 38px,
 		rgba(0, 0, 0, 0.22) 0 15px 12px;
