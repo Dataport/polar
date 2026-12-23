@@ -7,13 +7,12 @@ let interactions: Interaction[] = []
 
 export function updateDragAndZoomInteractions(
 	map: Map,
-	hasWindowSize: boolean,
-	hasSmallScreen: boolean
+	hasWindowSize: boolean
 ) {
 	for (const interaction of interactions) {
 		map.removeInteraction(interaction)
 	}
-	interactions = createPanAndZoomInteractions(hasWindowSize, hasSmallScreen)
+	interactions = createPanAndZoomInteractions(hasWindowSize)
 	for (const interaction of interactions) {
 		map.addInteraction(interaction)
 	}
