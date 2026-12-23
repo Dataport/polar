@@ -1,6 +1,6 @@
 <template>
 	<PolarCard
-		:style="`width: ${width}; max-width: ${maxWidth}`"
+		:style="style"
 		:class="
 			renderType === 'footer' && layout === 'nineRegions'
 				? 'polar-plugin-attributions-footer'
@@ -57,15 +57,13 @@ const cardText = computed(() =>
 		})
 	})
 )
-const maxWidth = computed(() =>
+const style = computed(() =>
 	renderType.value === 'independent'
-		? coreStore.hasWindowSize && coreStore.hasSmallWidth
-			? coreStore.clientWidth * 0.85
-			: 1080
-		: 'inherit'
-)
-const width = computed(() =>
-	renderType.value === 'independent' ? attributionsStore.windowWidth : 'inherit'
+		? {
+				width: `${attributionsStore.windowWidth}px`,
+				maxWidth: `${coreStore.hasWindowSize && coreStore.hasSmallWidth ? coreStore.clientWidth * 0.85 : 1080}px`,
+			}
+		: {}
 )
 
 onMounted(() => {
