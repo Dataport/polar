@@ -115,8 +115,12 @@ function updateListeners() {
 	panHammer = null
 
 	const container = polarMapContainer.value?.el
-	if (container && hasSmallDisplay.value) {
+	if (container) {
 		longPressHammer = new Hammer(container, { time: 1000 }).on('press', (e) => {
+			// The mouse has its own way to open the contextmenu.
+			if (e.pointerType === 'mouse') {
+				return
+			}
 			contextMenuStore.show = true
 			const rect = (polarWrapper.value as Element).getBoundingClientRect()
 			const left = e.center.x - rect.left
@@ -134,6 +138,7 @@ function updateListeners() {
 			panHammer = new Hammer(container).on('pan', (e) => {
 				if (
 					overlay.value &&
+					e.pointerType === 'touch' &&
 					e.maxPointers === 1 &&
 					!mainStore.map
 						.getInteractions()
@@ -150,7 +155,7 @@ function updateListeners() {
 }
 
 const mainStore = useMainStore()
-const { colorScheme, hasSmallDisplay, hasSmallWidth, hasWindowSize, language } =
+const { colorScheme, hasSmallWidth, hasWindowSize, language } =
 	storeToRefs(mainStore)
 
 mainStore.configuration = mergeConfiguration(

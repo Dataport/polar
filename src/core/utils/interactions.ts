@@ -13,29 +13,26 @@ import {
 } from 'ol/interaction'
 
 /**
- * Desktop:
+ * Mouse:
  * - LeftHold: Pan
- * - CTRL + Mousewheel: Zoom
+ * - CTRL/Command + Mousewheel: Zoom
  * - Mousewheel: Scroll page
  *
- * Mobile:
+ * Touch, regardless of display size:
  * - 1 finger: Scroll page
  * - 2 fingers: Zoom/Pan
  *
  * @param hasWindowSize - Whether the client is being rendered in the same size as the window.
- * @param hasSmallScreen - Whether the user utilizes a device with a small screen.
  */
-export function createPanAndZoomInteractions(
-	hasWindowSize: boolean,
-	hasSmallScreen: boolean
-) {
+export function createPanAndZoomInteractions(hasWindowSize: boolean) {
 	if (hasWindowSize) {
 		return [new DragPan(), new MouseWheelZoom()]
 	}
 	return [
 		new DragPan({
 			condition: function (e) {
-				return hasSmallScreen
+				// A pen only has a single contact point and is thus treated like a mouse.
+				return (e.originalEvent as PointerEvent).pointerType === 'touch'
 					? // @ts-expect-error | As the DragPan is added to the interactions of the map, the 'this' context of the condition function should always be defined.
 						this.getPointerCount() > 1
 					: noModifierKeys(e) && primaryAction(e)
