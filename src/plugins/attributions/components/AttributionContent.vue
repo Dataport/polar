@@ -1,13 +1,12 @@
 <template>
 	<PolarCard
 		:style="style"
-		:class="
-			renderType === 'footer' && layout === 'nineRegions'
-				? 'polar-plugin-attributions-footer'
-				: ''
-		"
+		:class="{
+			'polar-plugin-attributions-always-open':
+				renderType === 'alwaysOpen' && layout === 'nineRegions',
+		}"
 	>
-		<header v-if="renderType !== 'footer'" class="kern-card__header">
+		<header v-if="renderType !== 'alwaysOpen'" class="kern-card__header">
 			<h2 class="kern-title">{{ $t(($) => $.title, { ns: PluginId }) }}</h2>
 		</header>
 		<section ref="sources" class="kern-card__body">
@@ -61,7 +60,11 @@ const style = computed(() =>
 	renderType.value === 'independent'
 		? {
 				width: `${attributionsStore.windowWidth}px`,
-				maxWidth: `${coreStore.hasWindowSize && coreStore.hasSmallWidth ? coreStore.clientWidth * 0.85 : 1080}px`,
+				// The window already limits the size to the viewport
+				maxWidth:
+					layout.value === 'nineRegions'
+						? '100%'
+						: `${coreStore.hasWindowSize && coreStore.hasSmallWidth ? coreStore.clientWidth * 0.85 : 1080}px`,
 			}
 		: {}
 )
@@ -78,15 +81,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.kern-card {
-	margin: 0 var(--kern-metric-space-small);
-
-	.kern-body {
-		padding: 0;
-	}
+.kern-body {
+	padding: 0;
 }
 
-.polar-plugin-attributions-footer {
+.polar-plugin-attributions-always-open {
 	margin: var(--kern-metric-space-small);
 }
 </style>

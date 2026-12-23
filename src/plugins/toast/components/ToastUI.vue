@@ -5,7 +5,6 @@
 		class="kern-alert"
 		:class="toast.alertClass"
 		:style="toast.alertStyle"
-		role="alert"
 	>
 		<div class="kern-alert__header">
 			<span class="kern-icon" :class="toast.iconClass" aria-hidden="true" />

@@ -32,10 +32,11 @@ const test = _test.extend<{
 })
 /* eslint-enable no-empty-pattern */
 
-test('The button should include a tooltip', ({ wrapper }) => {
+test('The button should include a tooltip', async ({ wrapper }) => {
 	const btn = wrapper.find('button')
 	expect(btn.element.disabled).toBe(false)
 	expect(btn.find('.kern-label').exists()).toBe(true)
+	await wrapper.find('.polar-tooltip-wrapper').trigger('mouseenter')
 	const tooltip = wrapper.find('.polar-tooltip')
 	expect(tooltip.exists()).toBe(true)
 })
