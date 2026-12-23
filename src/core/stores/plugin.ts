@@ -70,6 +70,20 @@ export const usePluginStore = defineStore('plugin', () => {
 		plugins.splice(pluginIndex, 1)
 	}
 
+	/**
+	 * Runs `teardownPlugin` of every installed plugin.
+	 * Used when the map is unmounted, as plugins may have side effects outside
+	 * the map (e.g. geolocation watches or `window` event listeners).
+	 */
+	function teardownPlugins() {
+		plugins.forEach((plugin) => {
+			const store = plugin.storeModule?.(mainStore._instance)
+			if (store && typeof store.teardownPlugin === 'function') {
+				store.teardownPlugin()
+			}
+		})
+	}
+
 	function getPluginStore<T extends PluginId>(
 		id: T
 	): ReturnType<
@@ -87,10 +101,42 @@ export const usePluginStore = defineStore('plugin', () => {
 		activePluginIds,
 		addPlugin,
 		removePlugin,
+		teardownPlugins,
 		getPluginStore,
 	}
 })
 
 if (import.meta.hot) {
 	import.meta.hot.accept(acceptHMRUpdate(usePluginStore, import.meta.hot))
+}
+
+if (import.meta.vitest) {
+	const { expect, test, vi } = import.meta.vitest
+	const { createPinia, setActivePinia } = await import('pinia')
+	const { saveInstance } = await import('../piniaPlugins/saveInstance')
+
+	test('teardownPlugins runs teardownPlugin of every installed plugin', () => {
+		const pinia = createPinia()
+		pinia.use(saveInstance)
+		setActivePinia(pinia)
+
+		const teardownA = vi.fn()
+		const teardownB = vi.fn()
+		const useStoreA = defineStore('external-test-plugin-a', () => ({
+			teardownPlugin: teardownA,
+		}))
+		const useStoreB = defineStore('external-test-plugin-b', () => ({
+			teardownPlugin: teardownB,
+		}))
+
+		const store = usePluginStore()
+		store.addPlugin({ id: 'external-test-plugin-a', storeModule: useStoreA })
+		store.addPlugin({ id: 'external-test-plugin-b', storeModule: useStoreB })
+		store.addPlugin({ id: 'external-test-plugin-c' })
+
+		store.teardownPlugins()
+
+		expect(teardownA).toHaveBeenCalledTimes(1)
+		expect(teardownB).toHaveBeenCalledTimes(1)
+	})
 }
