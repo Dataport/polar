@@ -35,7 +35,6 @@ const { hasSmallDisplay } = storeToRefs(useCoreStore())
 		z-index: 42;
 		position: absolute;
 		padding: 5px 16px;
-		font-family: sans-serif;
 		background: #616161e6;
 		color: #fff;
 		border: 2px solid #fff;
