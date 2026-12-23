@@ -48,6 +48,39 @@ The repository includes a minimal [`services.json`](../services.json) for this e
 	style="width: 100%; height: 600px; border: 0;"
 ></iframe>
 
+## Use without a bundler
+The package also ships a build with all dependencies included in `dist/standalone/`. It has the same entry points as the package (`client.js`, `polar.js`, `store.js`, `plugin-*.js`, …) and works in any page via `<script type="module">`.
+
+```html
+<link rel="stylesheet" href="node_modules/@polar/polar/dist/polar.css" />
+<script type="module">
+	import { createMap } from './node_modules/@polar/polar/dist/standalone/client.js'
+
+	await createMap('map', { /* configuration */ }, '../services.json')
+</script>
+```
+
+Only load entry points from `dist/standalone/` on such a page. Mixing them with the regular build creates a second Vue instance. The repository contains a [minimal example without a bundler](https://github.com/Dataport/polar/tree/next/examples/standalone).
+
+Without a bundler, imports need the full path. An [import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap) lets you use the same import paths as with a bundler:
+
+```html
+<script type="importmap">
+	{
+		"imports": {
+			"@polar/polar": "./node_modules/@polar/polar/dist/standalone/polar.js",
+			"@polar/polar/client": "./node_modules/@polar/polar/dist/standalone/client.js"
+		}
+	}
+</script>
+<script type="module">
+	import { subscribe } from '@polar/polar'
+	import { createMap } from '@polar/polar/client'
+</script>
+```
+
+Each entry point needs its own entry in the import map, e.g. `"@polar/polar/plugins/scale": "./node_modules/@polar/polar/dist/standalone/plugin-scale.js"`.
+
 ## Choose your path
 
 ### Use POLAR in an application
