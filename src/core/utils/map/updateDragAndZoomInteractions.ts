@@ -5,15 +5,11 @@ import { createPanAndZoomInteractions } from '../interactions'
 
 let interactions: Interaction[] = []
 
-export function updateDragAndZoomInteractions(
-	map: Map,
-	hasWindowSize: boolean,
-	hasSmallScreen: boolean
-) {
+export function updateDragAndZoomInteractions(map: Map, hasPageSize: boolean) {
 	for (const interaction of interactions) {
 		map.removeInteraction(interaction)
 	}
-	interactions = createPanAndZoomInteractions(hasWindowSize, hasSmallScreen)
+	interactions = createPanAndZoomInteractions(hasPageSize)
 	for (const interaction of interactions) {
 		map.addInteraction(interaction)
 	}

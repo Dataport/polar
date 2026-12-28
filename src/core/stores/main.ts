@@ -13,6 +13,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 
 import { mergeConfiguration } from '@/lib/mergeConfiguration'
 
+import { useIsFullscreen } from '../composables/useIsFullscreen'
 import { addInterceptor } from '../utils/addInterceptor'
 import { SMALL_DISPLAY_HEIGHT, SMALL_DISPLAY_WIDTH } from '../utils/constants'
 import defaults from '../utils/defaults'
@@ -48,6 +49,13 @@ export const useMainStore = defineStore('main', () => {
 		() =>
 			window.innerHeight === clientHeight.value &&
 			window.innerWidth === clientWidth.value
+	)
+	const isFullscreen = useIsFullscreen()
+	const isInIframe = window.self !== window.top
+	const hasPageSize = computed(
+		() =>
+			hasWindowSize.value &&
+			(!isInIframe || configuration.value.iframeFillsPage || isFullscreen.value)
 	)
 	const deviceIsHorizontal = computed(
 		() => hasSmallHeight.value && hasWindowSize.value
@@ -138,6 +146,7 @@ export const useMainStore = defineStore('main', () => {
 		hasSmallHeight,
 		hasSmallWidth,
 		hasWindowSize,
+		hasPageSize,
 		deviceIsHorizontal,
 		// Actions
 		centerOnFeature,
