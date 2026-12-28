@@ -90,10 +90,10 @@ const noControlOnZoom = useT(() =>
 )
 
 function wheelEffect(event: WheelEvent) {
-	if (hasWindowSize.value || !overlay.value) {
+	if (hasPageSize.value || !overlay.value) {
 		return
 	}
-	const condition = computed(() => !hasWindowSize.value)
+	const condition = computed(() => !hasPageSize.value)
 	if (isMacOS && !event.metaKey) {
 		overlay.value.show(noCommandOnZoom, condition)
 	} else if (!isMacOS && !event.ctrlKey) {
@@ -134,7 +134,7 @@ function updateListeners() {
 			contextMenuStore.suppressNextMapClick = true
 		})
 
-		if (!hasWindowSize.value) {
+		if (!hasPageSize.value) {
 			panHammer = new Hammer(container).on('pan', (e) => {
 				if (
 					overlay.value &&
@@ -155,7 +155,7 @@ function updateListeners() {
 }
 
 const mainStore = useMainStore()
-const { colorScheme, hasSmallWidth, hasWindowSize, language } =
+const { colorScheme, hasPageSize, hasSmallWidth, hasWindowSize, language } =
 	storeToRefs(mainStore)
 
 mainStore.configuration = mergeConfiguration(

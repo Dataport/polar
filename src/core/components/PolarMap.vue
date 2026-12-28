@@ -33,7 +33,7 @@ defineExpose({ el: polarMapContainer })
 const emit = defineEmits(['updateListeners', 'wheel'])
 
 const mainStore = useMainStore()
-const { hasWindowSize, center, extent, zoom } = storeToRefs(mainStore)
+const { hasPageSize, center, extent, zoom } = storeToRefs(mainStore)
 const markerStore = useMarkerStore()
 const contextMenuStore = useContextMenuStore()
 
@@ -73,7 +73,7 @@ function createMap() {
 		contextMenuStore.suppressMapClickAfterLongPress
 	)
 
-	updateDragAndZoomInteractions(mainStore.map, hasWindowSize.value)
+	updateDragAndZoomInteractions(mainStore.map, hasPageSize.value)
 	createKeyboardInteractions().forEach((interaction) => {
 		mainStore.map.addInteraction(interaction)
 	})
@@ -82,8 +82,8 @@ function createMap() {
 
 // NOTE: Updates can happen if a user resizes the window or the fullscreen plugin is used.
 //       Added as a watcher to trigger the update at the correct time.
-watch(hasWindowSize, (windowSize) => {
-	updateDragAndZoomInteractions(mainStore.map, windowSize)
+watch(hasPageSize, (pageSize) => {
+	updateDragAndZoomInteractions(mainStore.map, pageSize)
 	emit('updateListeners')
 })
 

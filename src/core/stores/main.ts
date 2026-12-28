@@ -49,6 +49,7 @@ export const useMainStore = defineStore('main', () => {
 			window.innerHeight === clientHeight.value &&
 			window.innerWidth === clientWidth.value
 	)
+	const hasPageSize = computed(() => hasWindowSize.value)
 	const deviceIsHorizontal = computed(
 		() => hasSmallHeight.value && hasWindowSize.value
 	)
@@ -138,6 +139,7 @@ export const useMainStore = defineStore('main', () => {
 		hasSmallHeight,
 		hasSmallWidth,
 		hasWindowSize,
+		hasPageSize,
 		deviceIsHorizontal,
 		// Actions
 		centerOnFeature,

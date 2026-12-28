@@ -22,10 +22,10 @@ import {
  * - 1 finger: Scroll page
  * - 2 fingers: Zoom/Pan
  *
- * @param hasWindowSize - Whether the client is being rendered in the same size as the window.
+ * @param hasPageSize - Whether the client fills the whole page, i.e. there is nothing around it to scroll.
  */
-export function createPanAndZoomInteractions(hasWindowSize: boolean) {
-	if (hasWindowSize) {
+export function createPanAndZoomInteractions(hasPageSize: boolean) {
+	if (hasPageSize) {
 		return [new DragPan(), new MouseWheelZoom()]
 	}
 	return [
