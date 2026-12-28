@@ -38,6 +38,11 @@
 				outline: solid black;
 			}
 
+			.spam-zone {
+				max-height: 20em;
+				overflow: auto;
+			}
+
 			.snowbox {
 				width: 90vw;
 				max-width: 100%;
@@ -75,6 +80,10 @@
 		<button id="secondMapClean">Remove all map clients below</button>
 		<div id="secondMapContainer"></div>
 		<h2>Spam Zone</h2>
-		<div id="gfi-features"></div>
+		<p>Features of the GFI feature list (<code>listFeatures</code>), updated on changes.</p>
+		<details>
+			<summary>GFI features</summary>
+			<div id="gfi-features" class="spam-zone"></div>
+		</details>
 	</body>
 </html>

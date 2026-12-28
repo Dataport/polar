@@ -39,6 +39,7 @@ function toggleMapInfo() {
 	position: absolute;
 	bottom: 2.5rem;
 	right: 0;
+	margin: 0 var(--kern-metric-space-small);
 }
 .kern-btn {
 	width: var(--kern-metric-dimension-large);

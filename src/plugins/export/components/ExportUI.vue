@@ -21,7 +21,10 @@
 		<div
 			v-if="(visible && !singleExport) || renderType === 'iconMenu'"
 			class="polar-plugin-export-formats"
-			:class="`polar-plugin-export-formats-${spaceDirection}`"
+			:class="{
+				[`polar-plugin-export-formats-${spaceDirection}`]:
+					renderType === 'independent',
+			}"
 		>
 			<PolarIconButton
 				v-for="format in availableFormats"
@@ -85,12 +88,20 @@ const icon = (format: ExportFormat) => {
 	overflow-y: initial !important;
 
 	.polar-plugin-export-formats {
-		position: absolute;
-		top: 0;
 		display: flex;
 		flex-direction: row;
 		align-items: center;
 		gap: var(--kern-metric-space-x-small);
+		/* Leaves room for the buttons' outline within the IconMenu's window */
+		padding: var(--kern-metric-space-x-small);
+
+		/* Next to the button of independent rendering */
+		&.polar-plugin-export-formats-left,
+		&.polar-plugin-export-formats-right {
+			position: absolute;
+			top: 0;
+			padding: 0;
+		}
 
 		&.polar-plugin-export-formats-left {
 			right: calc(100% + var(--kern-metric-space-x-small));

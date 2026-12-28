@@ -1,4 +1,4 @@
-import type { PlaceablePluginOptions, StoreReference } from '@/core'
+import type { StoreReference, WindowPluginOptions } from '@/core'
 
 export const PluginId = 'attributions'
 
@@ -63,10 +63,7 @@ export interface Attribution {
  * All parameters are optional. However, setting neither {@link layerAttributions}
  * nor {@link staticAttributions} results in an empty window.
  */
-export type AttributionsPluginOptions = Omit<
-	PlaceablePluginOptions,
-	'renderType'
-> & {
+export type AttributionsPluginOptions = WindowPluginOptions & {
 	/**
 	 * Optional icon override.
 	 */
@@ -76,7 +73,7 @@ export type AttributionsPluginOptions = Omit<
 	 * Whether the information box is open by default.
 	 * Only usable when {@link renderType} is set to `'independent'` and {@link MapConfiguration.layout | `layout`}
 	 * is set to `'nineRegions'` OR {@link MapConfiguration.layout | `layout`} is set to `'standard'`.
-	 * Otherwise, the IconMenu or the Footer handles this.
+	 * Otherwise, the IconMenu handles this.
 	 */
 	initiallyOpen?: boolean
 
@@ -90,8 +87,6 @@ export type AttributionsPluginOptions = Omit<
 	 * Will update the currently visible layers depending on the current map state on changes to these values.
 	 */
 	listenToChanges?: StoreReference[]
-
-	renderType?: PlaceablePluginOptions['renderType'] | 'footer'
 
 	/**
 	 * List of static attributions that are always shown. May contain HTML elements.

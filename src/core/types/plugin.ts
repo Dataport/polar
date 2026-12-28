@@ -112,6 +112,18 @@ export interface PlaceablePluginOptions extends PluginOptions {
 	renderType?: 'independent' | 'iconMenu'
 }
 
+export interface WindowPluginOptions extends PluginOptions {
+	/**
+	 * Plugins that show their content in a window can be placed in three ways:
+	 * - `'independent'`: A button in the plugin's region opens the content in a window.
+	 * - `'iconMenu'`: The IconMenu opens the content in a window.
+	 * - `'alwaysOpen'`: The content is shown permanently in the plugin's region.
+	 *
+	 * @defaultValue 'independent'
+	 */
+	renderType?: PlaceablePluginOptions['renderType'] | 'alwaysOpen'
+}
+
 export interface BoundaryOptions {
 	/**
 	 * ID of the vector layer to restrict requests to.

@@ -10,6 +10,14 @@ export interface Menu {
 	plugin: PluginContainer
 
 	/**
+	 * Opens the content next to the entry's button instead of at the edge of the menu.
+	 *
+	 * @defaultValue `false`
+	 * @remarks This is especially relevant for the Export plugin whose formats extend from its button.
+	 */
+	anchorToButton?: boolean
+
+	/**
 	 * Adds possibility to disable some entries on mobile.
 	 *
 	 * @defaultValue `false`
@@ -98,8 +106,7 @@ export interface IconMenuPluginOptions extends PluginOptions {
 
 	/**
 	 * If {@link MapConfiguration.layout | `mapConfiguration.layers`} is set to `'nineRegions'`, then this parameter
-	 * declares the positioning of the IconMenu. However, if {@link buttonComponent} is not set, then only `"TOP_RIGHT"`
-	 * is allowed as value.
+	 * declares the positioning of the IconMenu.
 	 */
 	layoutTag?: PluginOptions['layoutTag']
 }

@@ -60,6 +60,8 @@ export const useMainStore = defineStore('main', () => {
 			window.innerWidth <= SMALL_DISPLAY_WIDTH
 	}
 
+	const hoveredTooltip = shallowRef<HTMLElement | null>(null)
+
 	const oidcToken = ref('')
 	watch(
 		() => configuration.value.secureServiceUrlRegex,
@@ -124,6 +126,7 @@ export const useMainStore = defineStore('main', () => {
 		clientHeight,
 		clientWidth,
 		hasSmallDisplay,
+		hoveredTooltip,
 		language,
 		lightElement,
 		map,

@@ -93,6 +93,14 @@ export const useCoreStore = defineStore('core', () => {
 		hasSmallDisplay: computed(() => mainStore.hasSmallDisplay),
 
 		/**
+		 * Tooltip wrapper of the hovered button.
+		 * Tooltips of focused buttons overlapping its tooltip are hidden.
+		 *
+		 * @internal
+		 */
+		hoveredTooltip: mainStoreRefs.hoveredTooltip,
+
+		/**
 		 * Whether the height of the map is smaller than 480px.
 		 *
 		 * @alpha

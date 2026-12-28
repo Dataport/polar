@@ -1,43 +1,55 @@
 <template>
-	<PolarCard
+	<component
+		:is="windowed ? PolarWindow : PolarTemplate"
 		v-if="
 			gfiStore.renderType === 'iconMenu' ||
 			gfiStore.features.length > 0 ||
 			gfiStore.configuration.featureList
 		"
-		id="polar-card-gfi"
-		:class="{
-			standard: coreStore.layout === 'standard',
-			independent: gfiStore.renderType === 'independent',
-		}"
+		ref="gfiWindow"
+		v-bind="
+			windowed
+				? { open: true, layoutTag: gfiStore.configuration.layoutTag }
+				: {}
+		"
 	>
-		<p
-			v-if="
-				gfiStore.features.length === 0 && !gfiStore.configuration.featureList
-			"
-			class="kern-body kern-body--small"
+		<PolarCard
+			id="polar-card-gfi"
+			:class="{
+				standard: coreStore.layout === 'standard',
+				independent: gfiStore.renderType === 'independent',
+			}"
 		>
-			{{ $t(($) => $.noSelectedFeature, { ns: PluginId }) }}
-		</p>
-		<p
-			v-else-if="!gfiStore.hasActiveWindowLayers"
-			class="kern-body kern-body--small"
-		>
-			{{ $t(($) => $.noActiveLayer, { ns: PluginId }) }}
-		</p>
-		<GfiFeature
-			v-else-if="gfiStore.feature"
-			:auto-focus="mounted"
-			:layer-id="gfiStore.feature.layerId"
-		/>
-		<GfiFeatureList v-else-if="gfiStore.configuration.featureList" />
-	</PolarCard>
+			<p
+				v-if="
+					gfiStore.features.length === 0 && !gfiStore.configuration.featureList
+				"
+				class="kern-body kern-body--small"
+			>
+				{{ $t(($) => $.noSelectedFeature, { ns: PluginId }) }}
+			</p>
+			<p
+				v-else-if="!gfiStore.hasActiveWindowLayers"
+				class="kern-body kern-body--small"
+			>
+				{{ $t(($) => $.noActiveLayer, { ns: PluginId }) }}
+			</p>
+			<GfiFeature
+				v-else-if="gfiStore.feature"
+				:auto-focus="mounted"
+				:layer-id="gfiStore.feature.layerId"
+			/>
+			<GfiFeatureList v-else-if="gfiStore.configuration.featureList" />
+		</PolarCard>
+	</component>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import PolarCard from '@/components/PolarCard.vue'
+import PolarTemplate from '@/components/PolarTemplate.vue'
+import PolarWindow from '@/components/PolarWindow.vue'
 import { useCoreStore } from '@/core/stores'
 
 import { useGfiStore } from '../store'
@@ -47,6 +59,21 @@ import GfiFeatureList from './GfiFeatureList.vue'
 
 const coreStore = useCoreStore()
 const gfiStore = useGfiStore()
+
+const windowed = computed(
+	() =>
+		gfiStore.renderType === 'independent' && coreStore.layout === 'nineRegions'
+)
+// A newly selected feature moves the popover to the top
+const gfiWindow = useTemplateRef<InstanceType<typeof PolarWindow>>('gfiWindow')
+watch(
+	() => gfiStore.feature,
+	() => {
+		if (windowed.value) {
+			gfiWindow.value?.raise()
+		}
+	}
+)
 
 /*
  * Only becomes true after the initial render.

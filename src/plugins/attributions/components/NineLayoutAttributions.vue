@@ -1,52 +1,31 @@
 <template>
-	<div
+	<PolarPopover
 		v-if="renderType === 'independent'"
-		class="polar-plugin-attributions-wrapper"
-		:class="{
-			'open-left': spaceDirection === 'left',
-		}"
+		v-model:open="windowIsOpen"
+		:hint="
+			$t(($) => $.button.title, {
+				ns: PluginId,
+				context: windowIsOpen ? 'close' : 'open',
+			})
+		"
+		:icon="mapInfoIcon"
+		:layout-tag="configuration.layoutTag"
 	>
-		<PolarIconButton
-			:hint="
-				$t(($) => $.button.title, {
-					ns: PluginId,
-					context: windowIsOpen ? 'close' : 'open',
-				})
-			"
-			:icon="mapInfoIcon"
-			:tooltip-position="spaceDirection"
-			@click="toggleMapInfo"
-		/>
-		<AttributionContent v-if="windowIsOpen" />
-	</div>
+		<AttributionContent />
+	</PolarPopover>
 	<AttributionContent v-else />
 </template>
 
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
 
-import PolarIconButton from '@/components/PolarIconButton.vue'
+import PolarPopover from '@/components/PolarPopover.vue'
 
 import { useAttributionsStore } from '../store'
 import { PluginId } from '../types'
 import AttributionContent from './AttributionContent.vue'
 
-const attributionsStore = useAttributionsStore()
-const { mapInfoIcon, renderType, windowIsOpen, spaceDirection } =
-	storeToRefs(attributionsStore)
-function toggleMapInfo() {
-	windowIsOpen.value = !windowIsOpen.value
-}
+const { configuration, mapInfoIcon, renderType, windowIsOpen } = storeToRefs(
+	useAttributionsStore()
+)
 </script>
-
-<style scoped>
-.polar-plugin-attributions-wrapper {
-	display: flex;
-	flex-direction: row;
-	align-items: flex-end;
-
-	&.open-left {
-		flex-direction: row-reverse;
-	}
-}
-</style>

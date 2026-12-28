@@ -40,9 +40,7 @@ export const useIconMenuStore = defineStore('plugins/iconMenu', () => {
 			: null
 	)
 
-	const layoutTag = computed(
-		() => coreStore.configuration.iconMenu?.layoutTag ?? ''
-	)
+	const layoutTag = computed(() => coreStore.configuration.iconMenu?.layoutTag)
 
 	const { spaceDirection } = useSpaceDetector(configuration)
 
