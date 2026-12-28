@@ -236,6 +236,16 @@ export interface MapConfiguration extends MasterportalApiConfiguration {
 	featureStyles?: string
 
 	/**
+	 * Set to `true` if the iframe fills the whole page in order to zoom without a
+	 * modifier key and panning with only one finger.
+	 *
+	 * @defaultValue `false`
+	 * @remarks Only relevant if the client is (sadly) used inside an iframe.
+	 * 					Please prefer embedding the client over using iframes.
+	 */
+	iframeFillsPage?: boolean
+
+	/**
 	 * The initial language the client should be using.
 	 *
 	 * @defaultValue `'de'` (German)
