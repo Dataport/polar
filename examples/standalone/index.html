@@ -1,0 +1,71 @@
+<!doctype html>
+<!--
+	Minimal POLAR setup without a bundler.
+	Run `npm run build:ci` first and serve the repository root with any static web server.
+	In an application, point the paths to `@polar/polar/dist/standalone/` instead.
+-->
+<html lang="en">
+	<head>
+		<title>Standalone POLAR client</title>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="stylesheet" href="../../dist/polar.css" />
+		<script type="module">
+			import { createMap } from '../../dist/standalone/client.js'
+
+			createMap(
+				'polarstern',
+				{
+					colorScheme: 'light',
+					startCenter: [565874, 5934140],
+					layers: [
+						{
+							id: '23420',
+							name: 'basemap.de',
+							type: 'background',
+							visibility: true,
+						},
+					],
+					attributions: {
+					  	initiallyOpen: true,
+						layerAttributions: [
+							{
+								id: '23420',
+								title: 'Basemap © basemap.de / BKG <MONTH> <YEAR>',
+							},
+						],
+					},
+				},
+				[
+					{
+						id: '23420',
+						name: 'basemap.de Web Raster Colour',
+						url: 'https://sgx.geodatenzentrum.de/wms_basemapde',
+						typ: 'WMS',
+						layers: 'de_basemapde_web_raster_farbe',
+						format: 'image/png',
+						version: '1.3.0',
+						singleTile: false,
+						transparent: true,
+					},
+				]
+			)
+		</script>
+	</head>
+
+	<body>
+		<div id="polarstern" style="height: 30em">
+			<div
+				style="
+					height: 100%;
+					display: flex;
+					flex-direction: column;
+					justify-content: center;
+					text-align: center;
+				"
+			>
+				<p>Loading map client ...</p>
+			</div>
+		</div>
+	</body>
+</html>
