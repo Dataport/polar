@@ -4,6 +4,7 @@
 
 import type { Coordinate } from 'ol/coordinate'
 import type { Point } from 'ol/geom'
+import type { DrawEvent } from 'ol/interaction/Draw'
 import type {
 	RoutingPluginOptions,
 	RoutingResponseData,
@@ -60,15 +61,18 @@ export const useRoutingStore = defineStore('plugins/routing', () => {
 		set: (index) => {
 			_currentlyFocusedInput.value = index
 
-			if (index !== -1) {
+			const interaction = draw
+			if (index !== -1 && interaction) {
 				coreStore.maskInteraction(
 					'routing',
 					'click',
 					() => {
-						coreStore.map.addInteraction(draw as Draw)
+						interaction.on('drawend', onDrawEnd)
+						coreStore.map.addInteraction(interaction)
 					},
 					() => {
-						coreStore.map.removeInteraction(draw as Draw)
+						interaction.un('drawend', onDrawEnd)
+						coreStore.map.removeInteraction(interaction)
 					}
 				)
 			} else {
@@ -157,21 +161,33 @@ export const useRoutingStore = defineStore('plugins/routing', () => {
 		).filter(({ value }) => selectableTravelModes.value.includes(value))
 	)
 
-	async function addCoordinateToRoute(coordinate: [number, number]) {
+	async function onDrawEnd(event: DrawEvent) {
 		const index = currentlyFocusedInput.value
+		if (index < 0 || index >= route.value.length) {
+			return
+		}
+		const coordinate = (
+			event.feature.getGeometry() as Point
+		).getCoordinates() as [number, number]
+		// End this draw before a later focus can install another interaction.
+		currentlyFocusedInput.value = -1
+		const label = coordinate.join(', ')
 		route.value = route.value.toSpliced(index, 1, coordinate)
-		routeInput.value = routeInput.value.toSpliced(
-			index,
-			1,
-			coordinate.join(', ')
-		)
+		routeInput.value = routeInput.value.toSpliced(index, 1, label)
 		if (reverseGeocoderStore) {
+			const waypoint = route.value[index] as Coordinate
 			const feature = await reverseGeocoderStore.reverseGeocode(
 				coordinate,
 				false
 			)
-			if (feature?.title) {
-				routeInput.value[index] = feature.title
+			// Waypoints may move, be replaced or be removed during the lookup.
+			const position = route.value.indexOf(waypoint)
+			if (
+				feature?.title &&
+				position !== -1 &&
+				routeInput.value[position] === label
+			) {
+				routeInput.value[position] = feature.title
 			}
 		}
 	}
@@ -241,17 +257,6 @@ export const useRoutingStore = defineStore('plugins/routing', () => {
 		}
 	}
 
-	function initializeDraw() {
-		draw = new Draw({ stopClick: true, type: 'Point' })
-		draw.on('drawend', async (e) => {
-			await addCoordinateToRoute(
-				(e.feature.getGeometry() as Point).getCoordinates() as [number, number]
-			)
-			coreStore.unmaskInteraction('routing', 'click')
-			currentlyFocusedInput.value = -1
-		})
-	}
-
 	function updateFocus(event: Event) {
 		if (currentlyFocusedInput.value === -1) {
 			return
@@ -292,7 +297,7 @@ export const useRoutingStore = defineStore('plugins/routing', () => {
 	useMarkerLayer(coreStore.map, markerSource, route)
 
 	function setupPlugin() {
-		initializeDraw()
+		draw = new Draw({ stopClick: true, type: 'Point' })
 		// `pointerdown` handles mouse interaction while `focusin` handles keyboard
 		// navigation (e.g. tabbing) away from the routing inputs.
 		;(coreStore.shadowRoot as ShadowRoot).addEventListener(
@@ -317,10 +322,7 @@ export const useRoutingStore = defineStore('plugins/routing', () => {
 
 		reset()
 
-		if (draw) {
-			coreStore.unmaskInteraction('routing', 'click')
-			draw = undefined
-		}
+		draw = undefined
 	}
 
 	function reset() {
