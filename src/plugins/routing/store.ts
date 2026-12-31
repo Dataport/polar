@@ -159,19 +159,25 @@ export const useRoutingStore = defineStore('plugins/routing', () => {
 
 	async function addCoordinateToRoute(coordinate: [number, number]) {
 		const index = currentlyFocusedInput.value
+		// End this draw before a later focus can install another interaction.
+		currentlyFocusedInput.value = -1
+		const label = coordinate.join(', ')
 		route.value = route.value.toSpliced(index, 1, coordinate)
-		routeInput.value = routeInput.value.toSpliced(
-			index,
-			1,
-			coordinate.join(', ')
-		)
+		routeInput.value = routeInput.value.toSpliced(index, 1, label)
 		if (reverseGeocoderStore) {
+			const waypoint = route.value[index]
 			const feature = await reverseGeocoderStore.reverseGeocode(
 				coordinate,
 				false
 			)
-			if (feature?.title) {
-				routeInput.value[index] = feature.title
+			// Waypoints may move, be replaced or be removed during the lookup.
+			const position = route.value.indexOf(waypoint)
+			if (
+				feature?.title &&
+				position !== -1 &&
+				routeInput.value[position] === label
+			) {
+				routeInput.value[position] = feature.title
 			}
 		}
 	}
@@ -247,8 +253,6 @@ export const useRoutingStore = defineStore('plugins/routing', () => {
 			await addCoordinateToRoute(
 				(e.feature.getGeometry() as Point).getCoordinates() as [number, number]
 			)
-			coreStore.unmaskInteraction('routing', 'click')
-			currentlyFocusedInput.value = -1
 		})
 	}
 
