@@ -52,7 +52,9 @@ function setup() {
 	function draw(coordinate: number[]) {
 		const response = Promise.withResolvers<{ title: string } | null>()
 		reverseGeocode.mockReturnValueOnce(response.promise)
-		if (!active) throw new Error('No active draw interaction')
+		if (!active) {
+			throw new Error('No active draw interaction')
+		}
 		active.dispatchEvent(
 			new DrawEvent('drawend', new Feature(new Point(coordinate)))
 		)
@@ -63,7 +65,16 @@ function setup() {
 		}
 	}
 	store.currentlyFocusedInput = 0
-	return { store, draw }
+	if (!active) {
+		throw new Error('Focusing an input should install Draw')
+	}
+	return {
+		store,
+		draw,
+		interaction: active,
+		reverseGeocode,
+		replaceMask: () => teardown?.(),
+	}
 }
 
 test('a late address leaves the next input ready to draw', async () => {
@@ -120,4 +131,53 @@ test('a failed lookup keeps coordinates and leaves a refocused input active', as
 	await finish(null)
 	expect(store.routeInput[0]).toBe('1, 2')
 	expect(store.currentlyFocusedInput).toBe(0)
+})
+
+test('a detached draw cannot write to the last input after focus is lost', () => {
+	const { store, interaction, reverseGeocode } = setup()
+	store.currentlyFocusedInput = -1
+	interaction.dispatchEvent(
+		new DrawEvent('drawend', new Feature(new Point([5, 6])))
+	)
+	expect(reverseGeocode).not.toHaveBeenCalled()
+	expect(store.route).toEqual([[], [], []])
+})
+
+test('a previous plugin instance cannot consume a new focus', async () => {
+	const { store, interaction, draw } = setup()
+	const finish = draw([1, 2])
+	store.teardownPlugin()
+	store.setupPlugin()
+	store.currentlyFocusedInput = 1
+	interaction.dispatchEvent(
+		new DrawEvent('drawend', new Feature(new Point([5, 6])))
+	)
+	await finish('Old')
+	expect(store.routeInput).toEqual([null, null])
+	expect(store.currentlyFocusedInput).toBe(1)
+})
+
+test('removing a duplicate waypoint discards only its own response', async () => {
+	const { store, draw } = setup()
+	const removed = draw([1, 2])
+	store.currentlyFocusedInput = 1
+	const kept = draw([1, 2])
+	store.setRoute(0, true)
+	await removed('Removed')
+	expect(store.routeInput[0]).toBe('1, 2')
+	await kept('Kept')
+	expect(store.routeInput[0]).toBe('Kept')
+})
+
+test('a different interaction can take over while an address is pending', async () => {
+	const { store, draw, interaction, replaceMask, reverseGeocode } = setup()
+	const finish = draw([1, 2])
+	store.currentlyFocusedInput = 1
+	replaceMask()
+	interaction.dispatchEvent(
+		new DrawEvent('drawend', new Feature(new Point([5, 6])))
+	)
+	await finish('Start')
+	expect(reverseGeocode).toHaveBeenCalledOnce()
+	expect(store.route[1]).toEqual([])
 })
